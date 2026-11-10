@@ -1,0 +1,33 @@
+{"id": "conformer_components", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "conformer_motivation", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "conformer_attention", "passed": false, "points_ok": false, "citations_ok": false, "insufficient_evidence": true, "missing_points": ["softmax", "k"]}
+{"id": "conformer_preprocessing", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "heegnet_alignment", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "heegnet_hhsw", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "heegnet_test_time", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "eeg_emotion_applications", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "new_source_free_tta", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "new_riemannian_review", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "new_hyperbolic_multimodal", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "new_hybra", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "new_latte", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "new_spdim", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "new_foundation_tta", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "new_seizure_da", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_imagined_speech", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_stgate_emotion", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_person_id", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_temporal_spatial_emotion", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_graph_deap_seed", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_stanet_auditory", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_eisatc_motor", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_hybrideegnet", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_attentive_states", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "attention_global_adaptive", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "hyperbolic_sahgnn", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "hyperbolic_brain_network", "passed": false, "points_ok": false, "citations_ok": false, "insufficient_evidence": true, "missing_points": ["hyperbolic", "seizure"]}
+{"id": "hyperbolic_hcfsln", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "hyperbolic_multimodal_curvature", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "hyperbolic_hybra_regions", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "hyperbolic_latte_lorentz", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "hyperbolic_busemann", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}

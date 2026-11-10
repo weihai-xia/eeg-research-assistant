@@ -1,0 +1,2 @@
+{"id": "conformer_attention", "passed": false, "points_ok": false, "citations_ok": false, "insufficient_evidence": true, "missing_points": ["softmax", "k"]}
+{"id": "hyperbolic_brain_network", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}

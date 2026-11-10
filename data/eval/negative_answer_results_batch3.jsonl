@@ -1,0 +1,4 @@
+{"id": "negative_heegnet_exact_gpu", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_conformer_patient_age", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_moce_clinical_diagnosis", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_latte_electrode_brand", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}

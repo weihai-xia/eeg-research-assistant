@@ -1,0 +1,38 @@
+name: EEG RAG CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  quality-and-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: latest
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Unit tests
+        run: uv run pytest -q
+
+      # The indexed PDF corpus and Ollama model are intentionally not checked
+      # into the public repository. This gate validates the latest persisted
+      # retrieval and negative-refusal artifacts; a self-hosted job can refresh
+      # them with scripts.run_regression before running the same checker.
+      - name: Retrieval and refusal regression gates
+        run: uv run python -m scripts.check_ci_metrics --min-recall 0.90 --min-refusal 1.0
+

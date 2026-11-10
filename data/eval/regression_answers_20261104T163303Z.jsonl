@@ -1,0 +1,8 @@
+{"id": "conformer_components", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "conformer_motivation", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "conformer_attention", "passed": false, "points_ok": false, "citations_ok": false, "insufficient_evidence": true, "missing_points": ["softmax", "k"]}
+{"id": "conformer_preprocessing", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "heegnet_alignment", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "heegnet_hhsw", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "heegnet_test_time", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}
+{"id": "eeg_emotion_applications", "passed": false, "points_ok": false, "citations_ok": false, "insufficient_evidence": true, "missing_points": ["lie detection", "security-critical"]}

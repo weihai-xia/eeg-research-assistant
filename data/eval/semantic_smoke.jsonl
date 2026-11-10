@@ -1,0 +1,1 @@
+{"id": "conformer_attention", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 0.3358497804503172, "semantic_point_scores": {"softmax": 0.5330523295747471, "q": 0.31339578268107343, "k": 0.2673314098011399, "v": 0.22961959974430837}, "citations_ok": true, "insufficient_evidence": false, "missing_points": []}

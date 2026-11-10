@@ -1,0 +1,4 @@
+{"id": "negative_quantum_annealing", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_drug_dosage", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_stock_market", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_fmri_voxel", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}

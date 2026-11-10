@@ -1,0 +1,8 @@
+{"id": "negative_quantum_annealing", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_drug_dosage", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_stock_market", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_fmri_voxel", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_weather", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_mnist", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_patient_medication", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_legal_approval", "passed": true, "points_ok": true, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}

@@ -1,0 +1,327 @@
+# EEG Research Assistant — RAG & Agentic AI
+
+This project includes the Milestone 1 retriever, the Milestone 2 local RAG API, and the Milestone 3
+retrieval-quality work. It extracts PDF text page by page, preserves citations, combines semantic
+and BM25 evidence from Qdrant, and uses a local Ollama model to form an answer without allowing
+the model to invent sources.
+
+## Architecture
+
+```text
+PDF → PyMuPDF page extraction → chunking → sentence-transformers embeddings
+    → Qdrant → semantic search → evidence context → Ollama → answer + backend citations
+```
+
+`sentence-transformers/all-MiniLM-L6-v2` is deliberately used as a compact CPU baseline. It is
+fast enough to learn with; later evaluation can justify replacing it with a scientific-domain or
+multilingual retrieval model.
+
+## Setup
+
+1. Create the project environment and install dependencies:
+
+   ```bash
+   cd eeg-research-assistant
+   uv venv
+   uv sync --group dev
+   ```
+
+2. Start Qdrant and the local Ollama service:
+
+   ```bash
+   docker compose up -d
+   ```
+
+   Qdrant's dashboard is then available at <http://localhost:6333/dashboard>.
+
+3. Download the RAG answer model once (about 2.5 GB):
+
+   ```bash
+   docker compose exec ollama ollama pull qwen3:4b-instruct
+   ```
+
+4. Copy one or more research PDFs to `data/papers/`.
+
+5. Index a PDF:
+
+   ```bash
+   uv run python -m scripts.ingest data/papers/HEEGNet.pdf
+   ```
+
+   To index every PDF in the collection with one shared embedding model instance:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.ingest_all --quiet
+   ```
+
+   This is incremental and safe to rerun: deterministic chunk IDs make repeated indexing an
+   upsert rather than duplicate points.
+
+6. Search it:
+
+   ```bash
+   uv run python -m scripts.search "What is hyperbolic domain alignment?"
+   ```
+
+7. Start the RAG API. The embedding model is loaded once at startup rather than once per question:
+
+   ```bash
+   uv run uvicorn app.main:app --reload
+   ```
+
+   Ask a question in another terminal:
+
+   ```bash
+   curl http://localhost:8000/ask \
+     -H 'Content-Type: application/json' \
+     -d '{"question":"What is DSMDBN in HEEGNet?"}'
+   ```
+
+   Retrieval mode defaults to `auto`. The lightweight Query Router keeps ordinary
+   questions on the single-hop path, routes explicit comparisons or questions naming
+   multiple known methods to the multi-hop path, and probes ambiguous questions before
+   promoting them when the candidate documents are clearly diverse. You can override
+   it with `retrieval_mode: "single"` or `retrieval_mode: "multi_hop"`:
+
+   ```bash
+   curl http://localhost:8000/ask \
+     -H 'Content-Type: application/json' \
+     -d '{"question":"Compare HEEGNet and LATTE domain adaptation", "retrieval_mode":"multi_hop"}'
+   ```
+
+   Multi-hop retrieval performs one wider hybrid search, reserves evidence slots across
+   the strongest document groups, and then reranks the reserved chunks. Single-hop
+   queries use the existing path and do not incur this extra context assembly.
+
+   Restrict retrieval to one indexed paper with the optional `document` field:
+
+   ```bash
+   curl http://localhost:8000/ask \
+     -H 'Content-Type: application/json' \
+     -d '{"question":"What is DSMDBN?","document":"ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf"}'
+   ```
+
+   Upload and index another PDF without restarting the API:
+
+   ```bash
+   curl -X POST 'http://localhost:8000/documents/ingest?filename=new-paper.pdf' \
+     -H 'Content-Type: application/pdf' \
+     --data-binary @/path/to/new-paper.pdf
+   ```
+
+   Re-uploading the same filename updates its deterministic chunks rather than adding duplicates.
+
+   Manage indexed documents:
+
+   ```bash
+   curl http://localhost:8000/documents
+   curl -X DELETE http://localhost:8000/documents/new-paper.pdf
+   ```
+
+   `GET /documents` reports chunk/page counts. `DELETE /documents/{name}` removes every chunk
+   belonging to that PDF and returns `404` when it is not indexed.
+
+8. Evaluate retrieval on the checked-in EEG question set:
+
+   ```bash
+   uv run python -m scripts.evaluate_retrieval
+   ```
+
+   The dataset is stored at `data/eval/qa_set.jsonl`. It checks whether the retrieved top-k
+   chunks contain the expected paper and page; it does not judge the wording of an LLM answer.
+
+   Retrieval first fetches a wider candidate pool and then applies a lightweight lexical reranker
+   on top of semantic scores. This helps queries whose key terms occur in a lower-ranked chunk.
+
+   Retrieval now also performs BM25 keyword search over the indexed payloads and combines the
+   keyword and vector rankings with reciprocal rank fusion. This is useful for exact terms such as
+   `HHSW`, `DSMDBN`, dataset names, and formula symbols.
+
+   The production retrieval defaults are configurable through environment variables:
+
+   | Variable | Default | Purpose |
+   | --- | ---: | --- |
+   | `RETRIEVAL_LIMIT` | `10` | Evidence chunks returned after reranking |
+   | `MIN_RETRIEVAL_SCORE` | `0.40` | Minimum top-result score before answering |
+   | `LEXICAL_WEIGHT` | `0.50` | BM25/keyword weight in the final reranker |
+
+   On the expanded 33-question benchmark over 103 indexed papers, `RETRIEVAL_LIMIT=10` and
+   `LEXICAL_WEIGHT=0.50` produced the following formal metrics:
+
+   | Metric | Result |
+   | --- | ---: |
+   | Recall@1 | 45.5% |
+   | Recall@3 | 84.8% |
+   | Recall@5 | 97.0% |
+   | Recall@10 | 100.0% |
+   | Strict Hit@10 (document + page + keywords) | 100.0% |
+   | MRR (document + page) | 0.6566 |
+
+   A limit of 8 achieved 32/33 strict recall. The lowest passing top-result score was about 0.43,
+   so the threshold was lowered from 0.45 to 0.40 to avoid incorrectly returning an
+   insufficient-evidence answer for valid low-score evidence. The evaluator supports custom
+   cutoffs, for example `uv run python -m scripts.evaluate_retrieval --ks 1 3 5 10`.
+
+   Append a self-contained experiment record (configuration, aggregate metrics, and per-case
+   outcomes) to the experiment log:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.evaluate_retrieval \
+     --experiment-output data/eval/experiment_results.jsonl
+   ```
+
+   Answer-quality evaluation supports the same `--experiment-output` option. Each record stores
+   the embedding model, chunk configuration, retrieval settings, Ollama model, dataset, timestamp,
+   and aggregate results, so later experiments can be compared without relying on terminal logs.
+
+   Run the automatic regression gate:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.run_regression
+   ```
+
+   The command runs retrieval metrics, the positive answer set, and the negative/refusal set. It
+   exits with status 0 only when retrieval recall is at least 90%, positive answer quality is at
+   least 85%, mean semantic score is at least 0.30, and every negative case is correctly refused.
+   Use `--skip-answers` for a fast
+   retrieval-only check. Run summaries are appended to `data/eval/regression_results.jsonl`.
+
+   Measure retrieval and generation latency by indexed-paper count:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.benchmark_latency \
+     --corpus-sizes 10 25 50 0 --with-ollama
+   ```
+
+   The benchmark records embedding, vector search, BM25, reranking, retrieval, Ollama generation,
+   and total response time (mean, p50, and p95) in `data/eval/latency_results.jsonl`. In the latest
+   CPU run, retrieval over 103 papers averaged about 1.4 s, with BM25 accounting for about 1.3 s;
+   local Ollama generation dominated total latency at roughly 87–101 s per answer.
+
+   Evaluate generated answers (this calls the local Ollama model and may take several minutes):
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.evaluate_answers
+   ```
+
+   This checks expected answer points, evidence citations, and the evidence-sufficiency flag.
+   It also computes a local embedding similarity between each expected answer point and the
+   closest answer sentence, so paraphrases can pass without relying on exact string matching.
+   The default semantic threshold is `0.35`; override it with `--semantic-threshold`.
+   The API also performs backend-side Evidence support validation: every substantive sentence or
+   cited paragraph must use an in-range Evidence label, and its content terms must overlap the
+   cited chunk.
+
+   Negative/refusal cases are stored separately and require the system to set
+   `insufficient_evidence=true`:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.evaluate_answers \
+     --dataset data/eval/negative_qa_set.jsonl
+   ```
+
+   The current eight negative cases achieved 8/8 correct refusals. This includes both obviously
+   unrelated questions and questions containing terms that retrieve similar but irrelevant EEG
+   papers.
+   This catches answers that use a valid citation number for an unrelated or fabricated claim.
+
+   Generate an error-analysis report from the latest retrieval and answer artifacts:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.evaluate_retrieval \
+     --experiment-output data/eval/experiment_results.jsonl
+   HF_HUB_OFFLINE=1 uv run python -m scripts.analyze_errors
+   ```
+
+   The report is written to `data/eval/error_analysis.md` (and JSON). It groups
+   failures by topic, lists low-ranked non-gold papers, identifies questions whose
+   first relevant chunk appears only in Top-10, reports possible false refusals, and
+   counts query terms associated with early non-gold results as BM25 diagnostics.
+   The keyword list is heuristic and should guide inspection rather than be treated
+   as causal proof.
+
+   The benchmark currently contains 100 positive questions and 20 negative/refusal
+   questions. The positive set includes single-paper, cross-paper comparison,
+   table/numeric, and three-or-more-paper multi-hop cases. Each extended case includes
+   `question_type` and `topics` metadata so metrics can be sliced by task family.
+   Multi-hop cases can set `require_all_documents=true`: standard Recall@k still means
+   at least one gold evidence item was retrieved, while `All-evidence Recall@k` reports
+   whether every required paper was retrieved. On the 100-question baseline, Recall@10
+   is 95.0% and All-evidence Recall@10 is 80.0%; the latter identifies the remaining
+   multi-hop retrieval work rather than hiding it behind a single-document hit.
+
+   The 20 negative questions have been evaluated in five CPU/Ollama batches with 20/20
+   correct refusals and 20/20 citation checks. The 21 multi-hop/cross-paper answer cases
+   were also evaluated in three batches. The current baseline is 0/21 fully passing:
+   18/21 produced valid citations, but the answers commonly omitted one required paper
+   or were correctly conservative because the combined context did not contain all
+   requested evidence. Batch outputs are stored as `data/eval/negative_answer_results_batch*.jsonl`
+   and `data/eval/multihop_answer_results_batch*.jsonl`.
+
+   After enabling the Query Router and document-quota retrieval, the 21 multi-hop
+   answers were rerun in three batches: 1/21 fully passed, 16/21 passed citation
+   validation, and the mean semantic score was 0.2736. This is an intentionally strict
+   baseline for the next improvement: document-aware candidate selection and grouped
+   context assembly still need to be strengthened before these questions should be
+   used as a quality gate.
+
+   Continuous integration is defined in `.github/workflows/ci.yml`. Every push and
+   pull request runs Ruff, pytest, and the persisted retrieval/refusal regression
+   gates. CI fails when Recall@10 is below 90% or the negative refusal rate is below
+   100%:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.check_ci_metrics
+   ```
+
+   The public CI job checks the latest committed evaluation artifacts because the
+   full PDF corpus and Ollama model are not stored in the repository. On a
+   self-hosted runner with Qdrant, PDFs, and Ollama available, run
+   `scripts.run_regression` first and then invoke the same gate to validate fresh
+   results.
+
+   Compare chunking strategies without changing the production Qdrant collection:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.compare_chunks
+   ```
+
+   On the original 8-question benchmark, the comparison produced:
+
+   | Chunk size / overlap | Indexed chunks | Recall |
+   | --- | ---: | ---: |
+   | 500 / 100 | 688 | 8/8 (100%) |
+   | 800 / 150 | 431 | 8/8 (100%) |
+   | 1200 / 200 | 287 | 7/8 (87.5%) |
+
+   The production default remains `800/150`: it matches the smaller chunks on this benchmark
+   while creating substantially fewer vectors and keeping the context less fragmented.
+
+   Compare embedding models with the same chunking and benchmark:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.compare_embeddings
+   ```
+
+   The script skips models that are not cached or cannot be downloaded. It never changes the
+   production collection; re-indexing is only justified after a model wins on the benchmark.
+
+## Verify
+
+Run unit tests before using a real database:
+
+```bash
+uv run pytest
+```
+
+For a manual retrieval check, use a concept explicitly defined in an indexed paper. Confirm that a
+top result includes the expected paper and page. Then try an unrelated question and inspect the
+results: vector search always returns nearest chunks, even when no chunk is genuinely good evidence.
+
+## Current scope
+
+- Included: PDF extraction, metadata preservation, chunking, local embeddings, Qdrant storage,
+  semantic retrieval, BM25 hybrid retrieval, reciprocal-rank fusion, lexical reranking, local
+  Ollama generation, backend-derived citations, FastAPI, document management, batch indexing,
+  chunk/embedding comparisons, and systematic evaluation tooling.
+- Deferred: agent workflows and MCP integration.

@@ -1,0 +1,2338 @@
+{
+  "timestamp": "2026-11-10T14:32:12.514842+00:00",
+  "inputs": {
+    "retrieval": "data/eval/experiment_results.jsonl",
+    "answers": "data/eval/regression_answers_20261104T164015Z.jsonl",
+    "negative_answers": "data/eval/negative_answer_results.jsonl"
+  },
+  "summary": {
+    "retrieval_cases": 100,
+    "retrieval_failures": 21,
+    "answer_cases": 33,
+    "answer_failures": 2,
+    "false_refusals": 2,
+    "negative_false_accepts": 0,
+    "top10_needed": 7
+  },
+  "failed_questions": [
+    {
+      "id": "attention_spatial_temporal",
+      "question": "Why are both spatial and temporal attention useful in STGATE and HybridEEGNet for EEG decoding?",
+      "expected_documents": [
+        "hybrideegnet-combining-spatial-attention-and-temporal-convolutions-with-transformer-encoders-for-aut-W7127354739.pdf",
+        "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": false,
+      "passed": false,
+      "top_score": 0.56055427,
+      "document": true,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": null,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 8,
+          "score": 0.56055427,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 1,
+          "score": 0.5406823,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "decoding-human-attentive-states-from-spatial-temporal-eeg-patches-using-transformers-W4416961664.pdf",
+          "page": 1,
+          "score": 0.53097475,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 9,
+          "score": 0.53050655,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 9,
+          "score": 0.53050655,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 3,
+          "score": 0.6237002,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "riemannian-geometry-based-eeg-approaches-a-literature-review-W4401202643.pdf",
+          "page": 20,
+          "score": 0.5921899,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 9,
+          "score": 0.5876498,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "eeg-decoding-for-effects-of-visual-joint-attention-training-on-asd-patients-with-interpretable-and-l-W4362633648.pdf",
+          "page": 1,
+          "score": 0.57870317,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "fganet-fnirs-guided-attention-network-for-hybrid-eeg-fnirs-brain-computer-interfaces-W4210839512.pdf",
+          "page": 5,
+          "score": 0.5761337,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "numeric_conformer_attention_min_drop",
+      "question": "In the EEG Conformer ablation, which subject has the smallest accuracy decrease after removing the Transformer and what is the decrease?",
+      "expected_documents": [
+        "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf"
+      ],
+      "expected_pages": [
+        6
+      ],
+      "require_all_documents": false,
+      "passed": false,
+      "top_score": 0.5998904,
+      "document": true,
+      "page": true,
+      "keywords": false,
+      "first_relevant_rank": 7,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "decoding-human-attentive-states-from-spatial-temporal-eeg-patches-using-transformers-W4416961664.pdf",
+          "page": 4,
+          "score": 0.5998904,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 7,
+          "score": 0.4893602,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 17,
+          "score": 0.4796847,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 2,
+          "score": 0.47628748,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 2,
+          "score": 0.47628748,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 6,
+          "score": 0.5556906,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 6,
+          "score": 0.5556906,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 5,
+          "score": 0.55529904,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 5,
+          "score": 0.55529904,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "a-unified-fixed-wavelet-transformer-decodes-eight-eeg-classes-across-motor-imagery-p300-and-ssvep-pa-W7224290091.pdf",
+          "page": 7,
+          "score": 0.52121717,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "numeric_conformer_epoch_time",
+      "question": "What average time per epoch is reported for EEG Conformer training?",
+      "expected_documents": [
+        "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf"
+      ],
+      "expected_pages": [
+        6
+      ],
+      "require_all_documents": false,
+      "passed": false,
+      "top_score": 0.58806276,
+      "document": true,
+      "page": false,
+      "keywords": false,
+      "first_relevant_rank": null,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "recognition-of-motor-intentions-from-eegs-of-the-same-upper-limb-by-signal-traceability-and-riemanni-W4388023804.pdf",
+          "page": 9,
+          "score": 0.58806276,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "a-unified-fixed-wavelet-transformer-decodes-eight-eeg-classes-across-motor-imagery-p300-and-ssvep-pa-W7224290091.pdf",
+          "page": 6,
+          "score": 0.5742999,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "a-unified-fixed-wavelet-transformer-decodes-eight-eeg-classes-across-motor-imagery-p300-and-ssvep-pa-W7224290091.pdf",
+          "page": 5,
+          "score": 0.53433836,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "domain-adaptation-techniques-for-cross-subject-eeg-based-emotion-recognition-W7204278075.pdf",
+          "page": 14,
+          "score": 0.53121203,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 5,
+          "score": 0.5240565,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 5,
+          "score": 0.5240565,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 3,
+          "score": 0.5206072,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 3,
+          "score": 0.5206072,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "hybrideegnet-combining-spatial-attention-and-temporal-convolutions-with-transformer-encoders-for-aut-W7127354739.pdf",
+          "page": 11,
+          "score": 0.5994641,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "t-time-test-time-information-maximization-ensemble-for-plug-and-play-bcis-W4385656459.pdf",
+          "page": 6,
+          "score": 0.599277,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "numeric_moce_eeg_contribution",
+      "question": "In EEG-MoCE Table 2, what attention-based modality contribution is assigned to EEG on EAV?",
+      "expected_documents": [
+        "eeg-based-multimodal-learning-via-hyperbolic-mixture-of-curvature-experts-W7154448497.pdf"
+      ],
+      "expected_pages": [
+        7
+      ],
+      "require_all_documents": false,
+      "passed": false,
+      "top_score": 0.60245395,
+      "document": false,
+      "page": false,
+      "keywords": false,
+      "first_relevant_rank": null,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "multimodal-mbc-att-cross-modality-attentional-fusion-of-eeg-fnirs-for-cognitive-state-decoding-W4414483355.pdf",
+          "page": 2,
+          "score": 0.60245395,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "scdm-unified-representation-learning-for-eeg-to-fnirs-cross-modal-generation-in-mi-bcis-W4406610962.pdf",
+          "page": 3,
+          "score": 0.5988041,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "decoding-human-attentive-states-from-spatial-temporal-eeg-patches-using-transformers-W4416961664.pdf",
+          "page": 1,
+          "score": 0.59116733,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "eeg-decoding-for-effects-of-visual-joint-attention-training-on-asd-patients-with-interpretable-and-l-W4362633648.pdf",
+          "page": 2,
+          "score": 0.5719526,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "eisatc-fusion-inception-self-attention-temporal-convolutional-network-fusion-for-motor-imagery-eeg-d-W4393241373.pdf",
+          "page": 11,
+          "score": 0.57018435,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "multimodal-deep-learning-for-driver-monitoring-integrating-eeg-and-vision-for-robust-drowsiness-dete-W7112463353.pdf",
+          "page": 126,
+          "score": 0.5677457,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "backpropagation-free-test-time-adaptation-for-lightweight-eeg-based-brain-computer-interfaces-W7123432375.pdf",
+          "page": 13,
+          "score": 0.5611766,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 5,
+          "score": 0.56082356,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "multimodal-deep-learning-for-driver-monitoring-integrating-eeg-and-vision-for-robust-drowsiness-dete-W7112463353.pdf",
+          "page": 117,
+          "score": 0.55078727,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 6,
+          "score": 0.5494031,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "compare_latte_conformer_attention",
+      "question": "Compare the attention mechanism in LATTE with EEG Conformer in terms of geometry and temporal modeling.",
+      "expected_documents": [
+        "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+        "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.5997956,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": null,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 2,
+          "score": 0.5997956,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 4,
+          "score": 0.59984183,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 2,
+          "score": 0.5665673,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 10,
+          "score": 0.561573,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "eisatc-fusion-inception-self-attention-temporal-convolutional-network-fusion-for-motor-imagery-eeg-d-W4393241373.pdf",
+          "page": 11,
+          "score": 0.5531201,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "riemannian-geometry-based-decoding-of-the-directional-focus-of-auditory-attention-using-eeg-W3093057929.pdf",
+          "page": 2,
+          "score": 0.5415404,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 10,
+          "score": 0.63645583,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "decoding-the-locus-of-covert-visuospatial-attention-from-eeg-signals-W2511656484.pdf",
+          "page": 14,
+          "score": 0.60264266,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 10,
+          "score": 0.6024734,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "decoding-the-locus-of-covert-visuospatial-attention-from-eeg-signals-W2511656484.pdf",
+          "page": 2,
+          "score": 0.5941818,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "compare_sourcefree_foundation_shift",
+      "question": "Compare the distribution-shift assumptions of SPDim, source-free emotion adaptation, and EEG foundation-model test-time adaptation.",
+      "expected_documents": [
+        "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+        "spdim-source-free-unsupervised-conditional-and-label-shift-adaptation-in-eeg-W4404392023.pdf",
+        "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.65844524,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf",
+          "page": 2,
+          "score": 0.65844524,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf",
+          "page": 6,
+          "score": 0.61163366,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+          "page": 5,
+          "score": 0.58223325,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf",
+          "page": 2,
+          "score": 0.5745697,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "document": "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf",
+          "page": 5,
+          "score": 0.64093816,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "document": "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf",
+          "page": 14,
+          "score": 0.6290898,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf",
+          "page": 3,
+          "score": 0.5860796,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "document": "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf",
+          "page": 35,
+          "score": 0.63445544,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+          "page": 3,
+          "score": 0.63260126,
+          "relevant": true
+        },
+        {
+          "rank": 10,
+          "document": "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+          "page": 1,
+          "score": 0.6291419,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "multihop_eeg_generalization_toolkit",
+      "question": "Using HEEGNet, LATTE, and the Global Adaptive Transformer, summarize three approaches to cross-subject EEG generalization.",
+      "expected_documents": [
+        "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+        "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+        "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.761655,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 3,
+          "score": 0.761655,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 5,
+          "score": 0.74579465,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 11,
+          "score": 0.66028094,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 7,
+          "score": 0.64968383,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 1,
+          "score": 0.7238819,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 1,
+          "score": 0.7155571,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 2,
+          "score": 0.71221614,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 9,
+          "score": 0.6987236,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 10,
+          "score": 0.6977131,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "label-based-alignment-multi-source-domain-adaptation-for-cross-subject-eeg-fatigue-mental-state-eval-W3201668105.pdf",
+          "page": 9,
+          "score": 0.71981895,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "multihop_multimodal_geometry",
+      "question": "How do EEG-MoCE, HCFSLN, and Hypercomplex Multimodal Emotion Recognition connect multimodal physiological signals with representation learning?",
+      "expected_documents": [
+        "eeg-based-multimodal-learning-via-hyperbolic-mixture-of-curvature-experts-W7154448497.pdf",
+        "hcfsln-adaptive-hyperbolic-few-shot-learning-for-multimodal-anxiety-detection-W4416158497.pdf",
+        "hypercomplex-multimodal-emotion-recognition-from-eeg-and-peripheral-physiological-signals-W4385477994.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.76299196,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "hypercomplex-multimodal-emotion-recognition-from-eeg-and-peripheral-physiological-signals-W4385477994.pdf",
+          "page": 1,
+          "score": 0.76299196,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "research-on-dynamic-domain-adaptation-selective-ensemble-algorithm-for-cross-subject-eeg-emotion-cla-W4415741546.pdf",
+          "page": 19,
+          "score": 0.6754652,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "hypercomplex-multimodal-emotion-recognition-from-eeg-and-peripheral-physiological-signals-W4385477994.pdf",
+          "page": 4,
+          "score": 0.6545943,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "document": "a-review-on-eeg-based-multimodal-learning-for-emotion-recognition-W4407572492.pdf",
+          "page": 57,
+          "score": 0.7048048,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "hypercomplex-multimodal-emotion-recognition-from-eeg-and-peripheral-physiological-signals-W4385477994.pdf",
+          "page": 1,
+          "score": 0.6982878,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "document": "a-review-on-eeg-based-multimodal-learning-for-emotion-recognition-W4407572492.pdf",
+          "page": 5,
+          "score": 0.6981163,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "a-review-on-eeg-based-multimodal-learning-for-emotion-recognition-W4407572492.pdf",
+          "page": 61,
+          "score": 0.69343996,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "a-review-on-eeg-based-multimodal-learning-for-emotion-recognition-W4407572492.pdf",
+          "page": 63,
+          "score": 0.6917193,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "a-review-on-eeg-based-multimodal-learning-for-emotion-recognition-W4407572492.pdf",
+          "page": 17,
+          "score": 0.6779227,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "hypercomplex-multimodal-emotion-recognition-from-eeg-and-peripheral-physiological-signals-W4385477994.pdf",
+          "page": 2,
+          "score": 0.67649806,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "multihop_emotion_graph_models",
+      "question": "Compare how STGATE, the spatio-temporal graph attention transformer, and temporal-spatial Transformer use EEG structure for emotion recognition.",
+      "expected_documents": [
+        "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+        "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+        "temporal-spatial-representation-learning-transformer-for-eeg-based-emotion-recognition-W4319996529.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.8537735,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 1,
+          "score": 0.8537735,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 5,
+          "score": 0.80601037,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 6,
+          "score": 0.79869235,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 3,
+          "score": 0.86899155,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 1,
+          "score": 0.8413355,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 1,
+          "score": 0.8269456,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 20,
+          "score": 0.8194704,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 3,
+          "score": 0.78495073,
+          "relevant": true
+        },
+        {
+          "rank": 9,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 3,
+          "score": 0.7836403,
+          "relevant": true
+        },
+        {
+          "rank": 10,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 6,
+          "score": 0.7691371,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "multihop_seizure_adaptation_geometry",
+      "question": "How can domain adaptation, hyperbolic brain-network embeddings, and Riemannian geometry each help with seizure-related EEG variability?",
+      "expected_documents": [
+        "domain-adaptation-for-eeg-based-cross-subject-epileptic-seizure-prediction-W4391480775.pdf",
+        "hyperbolic-embedding-of-brain-networks-as-a-tool-for-epileptic-seizures-forecasting-W4399759439.pdf",
+        "riemannian-geometry-based-eeg-approaches-a-literature-review-W4401202643.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.6910707,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": null,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 14,
+          "score": 0.6910707,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "eeg-based-emotion-recognition-a-tutorial-and-review-W4220866631.pdf",
+          "page": 29,
+          "score": 0.6426219,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "hyperbolic-embedding-of-brain-networks-as-a-tool-for-epileptic-seizures-forecasting-W4399759439.pdf",
+          "page": 8,
+          "score": 0.7084901,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+          "page": 2,
+          "score": 0.62222266,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+          "page": 1,
+          "score": 0.595736,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+          "page": 1,
+          "score": 0.58564925,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 1,
+          "score": 0.6467462,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "eeg-based-multimodal-learning-via-hyperbolic-mixture-of-curvature-experts-W7154448497.pdf",
+          "page": 11,
+          "score": 0.57753617,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "riemannian-geometry-based-eeg-approaches-a-literature-review-W4401202643.pdf",
+          "page": 24,
+          "score": 0.63188887,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 10,
+          "score": 0.63139904,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "multihop_missing_modalities",
+      "question": "What complementary strategies for missing or imperfect modalities appear in EEG-MoCE, CoreSleep, and robust multimodal physiological foundation models?",
+      "expected_documents": [
+        "core-sleep-a-multimodal-fusion-framework-for-time-series-robust-to-imperfect-modalities-W4390887452.pdf",
+        "eeg-based-multimodal-learning-via-hyperbolic-mixture-of-curvature-experts-W7154448497.pdf",
+        "towards-robust-multimodal-physiological-foundation-models-handling-arbitrary-missing-modalities-W4416899465.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.6356101,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "towards-robust-multimodal-physiological-foundation-models-handling-arbitrary-missing-modalities-W4416899465.pdf",
+          "page": 1,
+          "score": 0.6356101,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "towards-robust-multimodal-physiological-foundation-models-handling-arbitrary-missing-modalities-W4416899465.pdf",
+          "page": 2,
+          "score": 0.62054217,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "document": "towards-robust-multimodal-physiological-foundation-models-handling-arbitrary-missing-modalities-W4416899465.pdf",
+          "page": 9,
+          "score": 0.5943086,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "core-sleep-a-multimodal-fusion-framework-for-time-series-robust-to-imperfect-modalities-W4390887452.pdf",
+          "page": 1,
+          "score": 0.5556534,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "document": "core-sleep-a-multimodal-fusion-framework-for-time-series-robust-to-imperfect-modalities-W4390887452.pdf",
+          "page": 8,
+          "score": 0.6716943,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "towards-robust-multimodal-physiological-foundation-models-handling-arbitrary-missing-modalities-W4416899465.pdf",
+          "page": 1,
+          "score": 0.58491683,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "document": "physiome-a-robust-multimodal-self-supervised-framework-for-physiological-signals-with-missing-modali-W4417101583.pdf",
+          "page": 1,
+          "score": 0.64874417,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "physiome-a-robust-multimodal-self-supervised-framework-for-physiological-signals-with-missing-modali-W4417101583.pdf",
+          "page": 6,
+          "score": 0.6373781,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "towards-robust-multimodal-physiological-foundation-models-handling-arbitrary-missing-modalities-W4416899465.pdf",
+          "page": 1,
+          "score": 0.55757636,
+          "relevant": true
+        },
+        {
+          "rank": 10,
+          "document": "towards-robust-multimodal-physiological-foundation-models-handling-arbitrary-missing-modalities-W4416899465.pdf",
+          "page": 2,
+          "score": 0.5454171,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "multihop_selfsupervised_attention",
+      "question": "How do HyBRA-EEG, EEG Conformer, and STGATE differ in using representations before or within attention-based EEG decoding?",
+      "expected_documents": [
+        "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+        "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg-representation-le-W7221790723.pdf",
+        "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.59070593,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 7,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "eisatc-fusion-inception-self-attention-temporal-convolutional-network-fusion-for-motor-imagery-eeg-d-W4393241373.pdf",
+          "page": 11,
+          "score": 0.59070593,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 9,
+          "score": 0.58127546,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 9,
+          "score": 0.5973015,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "riemannian-geometry-based-decoding-of-the-directional-focus-of-auditory-attention-using-eeg-W3093057929.pdf",
+          "page": 4,
+          "score": 0.59723157,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 9,
+          "score": 0.5946764,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 2,
+          "score": 0.58168495,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 2,
+          "score": 0.58168495,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "document": "decoding-the-locus-of-covert-visuospatial-attention-from-eeg-signals-W2511656484.pdf",
+          "page": 14,
+          "score": 0.5664663,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 10,
+          "score": 0.56036687,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "riemannian-geometry-based-decoding-of-the-directional-focus-of-auditory-attention-using-eeg-W3093057929.pdf",
+          "page": 1,
+          "score": 0.5495564,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "multihop_domain_normalization",
+      "question": "How do HEEGNet, SPDim, and stratified normalization methods address domain shifts in EEG?",
+      "expected_documents": [
+        "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+        "cross-subject-eeg-based-emotion-recognition-through-neural-networks-with-stratified-normalization-W3128254639.pdf",
+        "spdim-source-free-unsupervised-conditional-and-label-shift-adaptation-in-eeg-W4404392023.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.5835054,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 2,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "ms-agda-a-multi-source-adaptive-gating-unsupervised-domain-adaptation-for-cross-subject-and-cross-se-W4415371661.pdf",
+          "page": 3,
+          "score": 0.5835054,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 2,
+          "score": 0.6558384,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "document": "spdim-source-free-unsupervised-conditional-and-label-shift-adaptation-in-eeg-W4404392023.pdf",
+          "page": 1,
+          "score": 0.61615103,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "document": "spdim-source-free-unsupervised-conditional-and-label-shift-adaptation-in-eeg-W4404392023.pdf",
+          "page": 10,
+          "score": 0.59558153,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "fsa-net-coarse-to-fine-domain-adaptation-with-flexible-source-aggregation-for-cross-subject-eeg-emot-W7163989762.pdf",
+          "page": 4,
+          "score": 0.5900026,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 10,
+          "score": 0.6577262,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "spdim-source-free-unsupervised-conditional-and-label-shift-adaptation-in-eeg-W4404392023.pdf",
+          "page": 1,
+          "score": 0.637709,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "document": "ms-mda-multisource-marginal-distribution-adaptation-for-cross-subject-and-cross-session-eeg-emotion--W3183340146.pdf",
+          "page": 3,
+          "score": 0.62359434,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "spdalign-interpretable-riemannian-alignment-for-eeg-forward-modeling-shifts-W7220735651.pdf",
+          "page": 12,
+          "score": 0.62088645,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+          "page": 1,
+          "score": 0.6162908,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "multihop_crosssubject_emotion",
+      "question": "What cross-subject challenges are shared across source-free emotion adaptation, LATTE, and contrastive EEG emotion recognition?",
+      "expected_documents": [
+        "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+        "cross-subject-eeg-signals-based-emotion-recognition-using-contrastive-learning-W4412868759.pdf",
+        "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.6620329,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+          "page": 1,
+          "score": 0.6620329,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "cross-subject-eeg-signals-based-emotion-recognition-using-contrastive-learning-W4412868759.pdf",
+          "page": 3,
+          "score": 0.6607487,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "document": "fsa-net-coarse-to-fine-domain-adaptation-with-flexible-source-aggregation-for-cross-subject-eeg-emot-W7163989762.pdf",
+          "page": 16,
+          "score": 0.68300974,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+          "page": 3,
+          "score": 0.66415477,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "document": "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+          "page": 2,
+          "score": 0.6620108,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "document": "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+          "page": 13,
+          "score": 0.6595339,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "cross-subject-eeg-signals-based-emotion-recognition-using-contrastive-learning-W4412868759.pdf",
+          "page": 2,
+          "score": 0.7238742,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "document": "damsdan-distribution-aware-multi-source-domain-adaptation-network-for-cross-domain-eeg-based-emotion-W4415964459.pdf",
+          "page": 1,
+          "score": 0.707941,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "ms-agda-a-multi-source-adaptive-gating-unsupervised-domain-adaptation-for-cross-subject-and-cross-se-W4415371661.pdf",
+          "page": 1,
+          "score": 0.7053366,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "cross-subject-eeg-signals-based-emotion-recognition-using-contrastive-learning-W4412868759.pdf",
+          "page": 16,
+          "score": 0.7033365,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "compare_table_hyperbolic_gains",
+      "question": "Compare the reported hyperbolic-versus-non-hyperbolic performance gains in HEEGNet Table 2, EEG-MoCE Table 7, and LATTE Table 2.",
+      "expected_documents": [
+        "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+        "eeg-based-multimodal-learning-via-hyperbolic-mixture-of-curvature-experts-W7154448497.pdf",
+        "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf"
+      ],
+      "expected_pages": [
+        8,
+        9
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.5560616,
+      "document": true,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 9,
+          "score": 0.5560616,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 20,
+          "score": 0.51126367,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 22,
+          "score": 0.5047954,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 9,
+          "score": 0.55120826,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 29,
+          "score": 0.5313506,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 9,
+          "score": 0.5307442,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 7,
+          "score": 0.5234759,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "cross-subject-eeg-signal-recognition-using-deep-domain-adaptation-network-W2971610554.pdf",
+          "page": 8,
+          "score": 0.5233717,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 10,
+          "score": 0.5108819,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "eeg-based-multimodal-learning-via-hyperbolic-mixture-of-curvature-experts-W7154448497.pdf",
+          "page": 8,
+          "score": 0.50673085,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "compare_table_transformer_ablation",
+      "question": "Compare the ablation evidence for attention or Transformer components in EEG Conformer, HEEGNet, and HyBRA.",
+      "expected_documents": [
+        "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+        "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+        "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg-representation-le-W7221790723.pdf"
+      ],
+      "expected_pages": [
+        6,
+        10
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.67582595,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 2,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "decoding-human-attentive-states-from-spatial-temporal-eeg-patches-using-transformers-W4416961664.pdf",
+          "page": 4,
+          "score": 0.67582595,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 6,
+          "score": 0.655568,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 6,
+          "score": 0.655568,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 4,
+          "score": 0.60781276,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 4,
+          "score": 0.60781276,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg-representation-le-W7221790723.pdf",
+          "page": 6,
+          "score": 0.6149375,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 2,
+          "score": 0.59228307,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "eisatc-fusion-inception-self-attention-temporal-convolutional-network-fusion-for-motor-imagery-eeg-d-W4393241373.pdf",
+          "page": 11,
+          "score": 0.5708332,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "eeg-temporal-spatial-transformer-for-person-identification-W4292731283.pdf",
+          "page": 6,
+          "score": 0.570109,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 2,
+          "score": 0.5671012,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "compare_table_emotion_datasets",
+      "question": "Compare the emotion-related EEG datasets mentioned by HEEGNet, EEG-MoCE, and the graph-attention Transformer study.",
+      "expected_documents": [
+        "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+        "eeg-based-multimodal-learning-via-hyperbolic-mixture-of-curvature-experts-W7154448497.pdf",
+        "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf"
+      ],
+      "expected_pages": [
+        6,
+        7,
+        8
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.69203967,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 7,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 4,
+          "score": 0.69203967,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 4,
+          "score": 0.69203967,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 1,
+          "score": 0.73836386,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 19,
+          "score": 0.7352253,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "integrating-functional-connectivity-and-domain-adaptation-for-generalizable-eeg-emotion-recognition-W4413406553.pdf",
+          "page": 7,
+          "score": 0.7281692,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 1,
+          "score": 0.7271585,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 6,
+          "score": 0.7183023,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "document": "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+          "page": 1,
+          "score": 0.71431166,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 20,
+          "score": 0.7104714,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+          "page": 3,
+          "score": 0.7027812,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "compare_numeric_latte_hybra",
+      "question": "How do the reported best numbers in LATTE Table 2 and HyBRA Table 5 differ in scale and task metric?",
+      "expected_documents": [
+        "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg-representation-le-W7221790723.pdf",
+        "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf"
+      ],
+      "expected_pages": [
+        6,
+        9
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.37006265,
+      "document": true,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 9,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg-representation-le-W7221790723.pdf",
+          "page": 5,
+          "score": 0.37006265,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg-representation-le-W7221790723.pdf",
+          "page": 5,
+          "score": 0.39563316,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 22,
+          "score": 0.529534,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "physiome-a-robust-multimodal-self-supervised-framework-for-physiological-signals-with-missing-modali-W4417101583.pdf",
+          "page": 5,
+          "score": 0.43323797,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 21,
+          "score": 0.36651325,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "backpropagation-free-test-time-adaptation-for-lightweight-eeg-based-brain-computer-interfaces-W7123432375.pdf",
+          "page": 11,
+          "score": 0.4025408,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "explaining-hyperbolic-neural-networks-via-geometry-aware-relevance-propagation-W7214719430.pdf",
+          "page": 7,
+          "score": 0.4019777,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "eeg-decoding-for-effects-of-visual-joint-attention-training-on-asd-patients-with-interpretable-and-l-W4362633648.pdf",
+          "page": 7,
+          "score": 0.47811675,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 9,
+          "score": 0.3940955,
+          "relevant": true
+        },
+        {
+          "rank": 10,
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 9,
+          "score": 0.46717972,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "compare_numeric_heegnet_conformer",
+      "question": "Compare the quantitative ablation effects reported for HEEGNet alignment and EEG Conformer Transformer removal.",
+      "expected_documents": [
+        "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+        "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf"
+      ],
+      "expected_pages": [
+        6,
+        10
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.5545118,
+      "document": true,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 2,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg-representation-le-W7221790723.pdf",
+          "page": 6,
+          "score": 0.5545118,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 6,
+          "score": 0.5545061,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 6,
+          "score": 0.5545061,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 8,
+          "score": 0.519402,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "document": "decoding-human-attentive-states-from-spatial-temporal-eeg-patches-using-transformers-W4416961664.pdf",
+          "page": 4,
+          "score": 0.60635865,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+          "page": 4,
+          "score": 0.4591558,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 4,
+          "score": 0.4591558,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "emotion-recognition-from-eeg-signal-focusing-on-deep-learning-and-shallow-learning-techniques-W3177392932.pdf",
+          "page": 20,
+          "score": 0.53038,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "document": "a-unified-fixed-wavelet-transformer-decodes-eight-eeg-classes-across-motor-imagery-p300-and-ssvep-pa-W7224290091.pdf",
+          "page": 6,
+          "score": 0.5135345,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "spdalign-interpretable-riemannian-alignment-for-eeg-forward-modeling-shifts-W7220735651.pdf",
+          "page": 9,
+          "score": 0.5002746,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "multihop_riemannian_sourcefree_seizure",
+      "question": "How do Riemannian geometry, source-free adaptation, and seizure domain adaptation offer different responses to EEG distribution shifts?",
+      "expected_documents": [
+        "domain-adaptation-for-eeg-based-cross-subject-epileptic-seizure-prediction-W4391480775.pdf",
+        "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+        "riemannian-geometry-based-eeg-approaches-a-literature-review-W4401202643.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.65659887,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+          "page": 1,
+          "score": 0.65659887,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "spdim-source-free-unsupervised-conditional-and-label-shift-adaptation-in-eeg-W4404392023.pdf",
+          "page": 1,
+          "score": 0.6130569,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "document": "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+          "page": 1,
+          "score": 0.68426585,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "document": "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+          "page": 1,
+          "score": 0.6719022,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "document": "different-set-domain-adaptation-for-brain-computer-interfaces-a-label-alignment-approach-W3012375271.pdf",
+          "page": 2,
+          "score": 0.59292257,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 1,
+          "score": 0.5811095,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "eeg-based-emotion-recognition-a-tutorial-and-review-W4220866631.pdf",
+          "page": 29,
+          "score": 0.6695709,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+          "page": 1,
+          "score": 0.59545755,
+          "relevant": true
+        },
+        {
+          "rank": 9,
+          "document": "physics-informed-and-unsupervised-riemannian-domain-adaptation-for-machine-learning-on-heterogeneous-W4404609424.pdf",
+          "page": 1,
+          "score": 0.59417975,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "document": "physics-informed-and-unsupervised-riemannian-domain-adaptation-for-machine-learning-on-heterogeneous-W4404609424.pdf",
+          "page": 1,
+          "score": 0.593882,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "multihop_person_attention_tasks",
+      "question": "How do person identification, auditory spatial attention, and human attentive-state decoding illustrate different attention-related EEG targets?",
+      "expected_documents": [
+        "decoding-human-attentive-states-from-spatial-temporal-eeg-patches-using-transformers-W4416961664.pdf",
+        "eeg-temporal-spatial-transformer-for-person-identification-W4292731283.pdf",
+        "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf"
+      ],
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "require_all_documents": true,
+      "passed": false,
+      "top_score": 0.60389113,
+      "document": false,
+      "page": false,
+      "keywords": true,
+      "first_relevant_rank": 1,
+      "top_results": [
+        {
+          "rank": 1,
+          "document": "eeg-temporal-spatial-transformer-for-person-identification-W4292731283.pdf",
+          "page": 1,
+          "score": 0.60389113,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "document": "eeg-temporal-spatial-transformer-for-person-identification-W4292731283.pdf",
+          "page": 2,
+          "score": 0.6628322,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 10,
+          "score": 0.69555604,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 4,
+          "score": 0.6266281,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 2,
+          "score": 0.6767329,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "document": "eeg-temporal-spatial-transformer-for-person-identification-W4292731283.pdf",
+          "page": 8,
+          "score": 0.6675982,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 9,
+          "score": 0.7337255,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 3,
+          "score": 0.6565535,
+          "relevant": true
+        },
+        {
+          "rank": 9,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 2,
+          "score": 0.6560025,
+          "relevant": true
+        },
+        {
+          "rank": 10,
+          "document": "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+          "page": 3,
+          "score": 0.65009475,
+          "relevant": true
+        }
+      ]
+    }
+  ],
+  "answer_failures": [
+    {
+      "id": "conformer_attention",
+      "passed": false,
+      "points_ok": false,
+      "citations_ok": false,
+      "insufficient_evidence": true,
+      "missing_points": [
+        "softmax",
+        "k"
+      ]
+    },
+    {
+      "id": "hyperbolic_brain_network",
+      "passed": false,
+      "points_ok": false,
+      "citations_ok": false,
+      "insufficient_evidence": true,
+      "missing_points": [
+        "hyperbolic",
+        "seizure"
+      ]
+    }
+  ],
+  "false_refusals": [
+    {
+      "id": "conformer_attention",
+      "passed": false,
+      "points_ok": false,
+      "citations_ok": false,
+      "insufficient_evidence": true,
+      "missing_points": [
+        "softmax",
+        "k"
+      ]
+    },
+    {
+      "id": "hyperbolic_brain_network",
+      "passed": false,
+      "points_ok": false,
+      "citations_ok": false,
+      "insufficient_evidence": true,
+      "missing_points": [
+        "hyperbolic",
+        "seizure"
+      ]
+    }
+  ],
+  "top10_needed": [
+    {
+      "id": "new_hyperbolic_multimodal",
+      "first_relevant_rank": 10
+    },
+    {
+      "id": "multihop_heegnet_tta",
+      "first_relevant_rank": 8
+    },
+    {
+      "id": "hyperbolic_geometry_busemann",
+      "first_relevant_rank": 9
+    },
+    {
+      "id": "numeric_conformer_attention_min_drop",
+      "first_relevant_rank": 7
+    },
+    {
+      "id": "multihop_selfsupervised_attention",
+      "first_relevant_rank": 7
+    },
+    {
+      "id": "compare_table_emotion_datasets",
+      "first_relevant_rank": 7
+    },
+    {
+      "id": "compare_numeric_latte_hybra",
+      "first_relevant_rank": 9
+    }
+  ],
+  "low_rank_papers": [
+    [
+      "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+      37
+    ],
+    [
+      "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+      26
+    ],
+    [
+      "eeg-conformer-convolutional-transformer-for-eeg-decoding-and-visualization-W4312597583.pdf",
+      24
+    ],
+    [
+      "eeg-based-multimodal-learning-via-hyperbolic-mixture-of-curvature-experts-W7154448497.pdf",
+      17
+    ],
+    [
+      "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg-representation-le-W7221790723.pdf",
+      17
+    ],
+    [
+      "spatio-temporal-graph-attention-transformer-for-eeg-based-emotion-recognition-using-deap-and-seed-da-W7223187333.pdf",
+      14
+    ],
+    [
+      "stanet-a-spatiotemporal-attention-network-for-decoding-auditory-spatial-attention-from-eeg-W4206654584.pdf",
+      11
+    ],
+    [
+      "global-adaptive-transformer-for-cross-subject-enhanced-eeg-classification-W4380355219.pdf",
+      10
+    ],
+    [
+      "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+      9
+    ],
+    [
+      "test-time-adaptation-for-eeg-foundation-models-a-systematic-study-under-real-world-distribution-shif-W7155076949.pdf",
+      9
+    ],
+    [
+      "rectifying-geometric-misalignment-online-source-free-adaptation-for-class-imbalanced-eeg-W7201844957.pdf",
+      8
+    ],
+    [
+      "stgate-spatial-temporal-graph-attention-network-with-a-transformer-encoder-for-eeg-based-emotion-rec-W4365448982.pdf",
+      8
+    ],
+    [
+      "spdalign-interpretable-riemannian-alignment-for-eeg-forward-modeling-shifts-W7220735651.pdf",
+      8
+    ],
+    [
+      "decoding-human-attentive-states-from-spatial-temporal-eeg-patches-using-transformers-W4416961664.pdf",
+      7
+    ],
+    [
+      "eisatc-fusion-inception-self-attention-temporal-convolutional-network-fusion-for-motor-imagery-eeg-d-W4393241373.pdf",
+      6
+    ],
+    [
+      "an-enhanced-source-free-unsupervised-domain-adaptation-framework-for-cross-dataset-eeg-emotion-recog-W7166536328.pdf",
+      6
+    ],
+    [
+      "explaining-hyperbolic-neural-networks-via-geometry-aware-relevance-propagation-W7214719430.pdf",
+      5
+    ],
+    [
+      "a-review-on-eeg-based-multimodal-learning-for-emotion-recognition-W4407572492.pdf",
+      5
+    ],
+    [
+      "multimodal-deep-learning-for-driver-monitoring-integrating-eeg-and-vision-for-robust-drowsiness-dete-W7112463353.pdf",
+      5
+    ],
+    [
+      "eeg-based-emotion-recognition-a-tutorial-and-review-W4220866631.pdf",
+      4
+    ]
+  ],
+  "bm25_suspect_keywords": [
+    [
+      "eeg",
+      431
+    ],
+    [
+      "table",
+      156
+    ],
+    [
+      "heegnet",
+      146
+    ],
+    [
+      "conformer",
+      140
+    ],
+    [
+      "transformer",
+      121
+    ],
+    [
+      "hyperbolic",
+      115
+    ],
+    [
+      "adaptation",
+      107
+    ],
+    [
+      "emotion",
+      99
+    ],
+    [
+      "accuracy",
+      99
+    ],
+    [
+      "reported",
+      98
+    ],
+    [
+      "attention",
+      88
+    ],
+    [
+      "latte",
+      81
+    ],
+    [
+      "compare",
+      74
+    ],
+    [
+      "domain",
+      72
+    ],
+    [
+      "eeg-moce",
+      68
+    ],
+    [
+      "recognition",
+      66
+    ],
+    [
+      "alignment",
+      58
+    ],
+    [
+      "learning",
+      57
+    ],
+    [
+      "hybra",
+      57
+    ],
+    [
+      "balanced",
+      54
+    ],
+    [
+      "multimodal",
+      49
+    ],
+    [
+      "geometry",
+      46
+    ],
+    [
+      "according",
+      44
+    ],
+    [
+      "source-free",
+      43
+    ],
+    [
+      "components",
+      42
+    ],
+    [
+      "riemannian",
+      42
+    ],
+    [
+      "ablation",
+      42
+    ],
+    [
+      "cross-subject",
+      41
+    ],
+    [
+      "temporal",
+      40
+    ],
+    [
+      "when",
+      39
+    ]
+  ],
+  "topics": {
+    "EEG Conformer / attention": {
+      "total": 4,
+      "failed": 0,
+      "answer_failures": 1,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.25
+    },
+    "EEG attention / multimodal learning": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "EEG emotion recognition": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "HEEGNet / domain alignment": {
+      "total": 3,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "Riemannian EEG": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "domain adaptation / normalization": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "foundation models / test-time adaptation": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "hyperbolic multimodal EEG": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "hyperbolic representation learning": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "other": {
+      "total": 84,
+      "failed": 21,
+      "answer_failures": 1,
+      "retrieval_failure_rate": 0.25,
+      "answer_failure_rate": 0.011904761904761904
+    },
+    "seizure domain adaptation": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    },
+    "source-free test-time adaptation": {
+      "total": 1,
+      "failed": 0,
+      "retrieval_failure_rate": 0.0,
+      "answer_failure_rate": 0.0
+    }
+  }
+}
