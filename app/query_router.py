@@ -13,8 +13,8 @@ class RouteDecision:
 
 _MULTI_CUES = (
     "compare", "comparison", "contrast", "difference", "common", "jointly",
-    "across", "between", "respectively", "分别", "比较", "对比", "共同", "联系",
-    "差异", "哪些方法", "多篇论文", "结合",
+    "across", "between", "respectively", "\u5206\u522b", "\u6bd4\u8f83", "\u5bf9\u6bd4", "\u5171\u540c", "\u8054\u7cfb",
+    "\u5dee\u5f02", "\u54ea\u4e9b\u65b9\u6cd5", "\u591a\u7bc7\u8bba\u6587", "\u7ed3\u5408",
 )
 _KNOWN_ENTITIES = (
     "heegnet", "latte", "hybra", "eeg-moce", "moce", "stgate", "conformer",
@@ -88,7 +88,7 @@ def likely_multi_source(question: str, document_count: int) -> bool:
     """Fallback promotion signal after a normal probe retrieval."""
     return document_count >= 3 and bool(
         re.search(
-            r"compare|comparison|contrast|between|across|common|jointly|分别|比较|对比|共同|差异|联系",
+            r"compare|comparison|contrast|between|across|common|jointly|\u5206\u522b|\u6bd4\u8f83|\u5bf9\u6bd4|\u5171\u540c|\u5dee\u5f02|\u8054\u7cfb",
             question,
             re.IGNORECASE,
         )
