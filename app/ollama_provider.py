@@ -35,7 +35,9 @@ Use at most two short bullets. If the evidence does not support the requested
 aspect, return exactly:
 Source: <document name>
 - Evidence is insufficient for the requested aspect.
-"""
+
+Never discuss, compare, or attribute claims to another paper or method in this
+source-specific note, even if the question names several papers."""
         user_prompt = (
             f"Document: {document}\nQuestion: {question}\n\n"
             f"Evidence from this document only:\n{context}"

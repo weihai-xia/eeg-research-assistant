@@ -80,6 +80,32 @@ def test_multi_hop_reserves_evidence_for_every_requested_paper() -> None:
     }
 
 
+def test_three_paper_summary_reserves_two_chunks_per_paper() -> None:
+    heegnet = "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf"
+    latte = "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification.pdf"
+    hybra = "hybra-eeg-hyperbolic-global-local-brain-region-aggregation-for-self-supervised-eeg.pdf"
+    store = PerDocumentStore()
+    store.by_document = {
+        heegnet: [_source("h-1", heegnet, 0.9), _source("h-2", heegnet, 0.8)],
+        latte: [_source("l-1", latte, 0.9), _source("l-2", latte, 0.8)],
+        hybra: [_source("y-1", hybra, 0.9), _source("y-2", hybra, 0.8)],
+    }
+
+    results = search_multi_hop(
+        "Summarize HEEGNet, LATTE, and HyBRA.",
+        embedder=FakeEmbedder(),
+        store=store,
+        limit=6,
+    )
+
+    assert len(results) == 6
+    assert {item.document_name: sum(result.document_name == item.document_name for result in results) for item in results} == {
+        heegnet: 2,
+        latte: 2,
+        hybra: 2,
+    }
+
+
 def test_coverage_reports_a_named_paper_missing_from_retrieval() -> None:
     documents = [
         "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",

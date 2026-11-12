@@ -8,7 +8,6 @@ from dataclasses import dataclass, replace
 from app.embeddings import LocalEmbedder
 from app.models import SearchResult
 from app.paper_registry import resolve_requested_papers
-from app.query_router import decompose_query
 from app.vector_store import QdrantVectorStore
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
@@ -167,20 +166,24 @@ def search_multi_hop(
     catalog = getattr(store, "list_documents", list)()
     document_names = [str(item["document"]) for item in catalog if "document" in item]
     requested_papers = resolve_requested_papers(query, document_names)
-    subqueries = dict(decompose_query(query))
     if len(requested_papers) >= 2:
         # Reserve enough context for every named paper.  The remaining slots
         # are filled globally, but can never evict the per-paper evidence.
-        quota = max(1, min(3, limit // (len(requested_papers) + 1)))
+        # Each named paper receives an equal, non-evictable share of the
+        # context.  For a three-paper summary with limit=6 this is two chunks
+        # per paper, rather than one chunk plus globally dominant leftovers.
+        quota = max(1, min(3, limit // len(requested_papers)))
         candidates: list[SearchResult] = []
         reserved: list[SearchResult] = []
         for paper in requested_papers[:6]:
-            document_query = subqueries.get(paper.key, query)
+            document_query = (
+                f"{paper.key} core method architecture mechanism contribution {query}"
+            )
             paper_candidates = search(
                 document_query,
                 embedder=embedder,
                 store=store,
-                limit=max(4, quota * 2),
+                limit=max(8, quota * 4),
                 document_name=paper.document_name,
                 lexical_weight=lexical_weight,
             )
