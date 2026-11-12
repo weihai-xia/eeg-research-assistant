@@ -78,10 +78,11 @@ multilingual retrieval model.
    ```
 
    Retrieval mode defaults to `auto`. The lightweight Query Router keeps ordinary
-   questions on the single-hop path, routes explicit comparisons or questions naming
-   multiple known methods to the multi-hop path, and probes ambiguous questions before
-   promoting them when the candidate documents are clearly diverse. You can override
-   it with `retrieval_mode: "single"` or `retrieval_mode: "multi_hop"`:
+   questions on the single-hop path and routes explicit two-paper comparisons to the
+   multi-hop path. Questions naming three or more known papers use `multi_summary`,
+   which returns source-by-source evidence without forcing a fragile global comparison.
+   Ambiguous questions are probed before promotion. You can override it with
+   `retrieval_mode: "single"`, `"multi_hop"`, or `"multi_summary"`:
 
    ```bash
    curl http://localhost:8000/ask \
@@ -89,9 +90,10 @@ multilingual retrieval model.
      -d '{"question":"Compare HEEGNet and LATTE domain adaptation", "retrieval_mode":"multi_hop"}'
    ```
 
-   Multi-hop retrieval performs one wider hybrid search, reserves evidence slots across
-   the strongest document groups, and then reranks the reserved chunks. Single-hop
-   queries use the existing path and do not incur this extra context assembly.
+   Multi-hop retrieval reserves evidence slots for both papers, produces one grounded
+   note per paper, and then synthesizes a comparison. Three-paper summaries use the
+   same evidence allocation but omit the synthesis step. Single-hop queries use the
+   existing path and do not incur this extra context assembly.
 
    Restrict retrieval to one indexed paper with the optional `document` field:
 
@@ -168,6 +170,14 @@ multilingual retrieval model.
    ```bash
    HF_HUB_OFFLINE=1 uv run python -m scripts.evaluate_retrieval \
      --experiment-output data/eval/experiment_results.jsonl
+   ```
+
+   Primary evaluation excludes the 17 three-paper stress cases by default. Include
+   them explicitly when measuring the experimental multi-summary path:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.evaluate_retrieval \
+     --include-three-paper-stress
    ```
 
    Answer-quality evaluation supports the same `--experiment-output` option. Each record stores

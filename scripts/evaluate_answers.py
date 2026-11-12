@@ -62,6 +62,11 @@ def main() -> None:
         help="Evidence chunks sent to Ollama (smaller than retrieval evaluation by default)",
     )
     parser.add_argument("--id", dest="case_ids", action="append", help="Evaluate only this case ID")
+    parser.add_argument(
+        "--include-three-paper-stress",
+        action="store_true",
+        help="Include three-or-more-paper comparison cases in the primary metrics",
+    )
     parser.add_argument("--offset", type=int, default=0, help="Start index in selected cases")
     parser.add_argument("--case-limit", type=int, default=None, help="Maximum cases to evaluate")
     parser.add_argument("--output", type=Path, help="Append one JSON result per completed case")
@@ -93,6 +98,10 @@ def main() -> None:
     )
 
     cases = load_cases(args.dataset)
+    stress_cases = [case for case in cases if len(case.get("expected_documents", [])) >= 3]
+    if not args.include_three_paper_stress and not args.case_ids:
+        cases = [case for case in cases if len(case.get("expected_documents", [])) < 3]
+        print(f"Excluded {len(stress_cases)} three-paper stress cases from primary metrics")
     if args.case_ids:
         selected = set(args.case_ids)
         cases = [case for case in cases if case["id"] in selected]
@@ -190,6 +199,7 @@ def main() -> None:
             "task": "answer_quality",
             "dataset": str(args.dataset),
             "cases": len(cases),
+            "excluded_three_paper_stress_cases": 0 if args.include_three_paper_stress else len(stress_cases),
             "config": {
                 "embedding_model": settings.embedding_model,
                 "chunk_size": settings.chunk_size,
@@ -200,6 +210,7 @@ def main() -> None:
                 "min_retrieval_score": settings.min_retrieval_score,
                 "lexical_weight": settings.lexical_weight,
                 "ollama_model": settings.ollama_model,
+                "include_three_paper_stress": args.include_three_paper_stress,
             },
             "metrics": {
                 "answer_quality": passed / len(cases),

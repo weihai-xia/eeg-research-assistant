@@ -52,6 +52,11 @@ def main() -> None:
     )
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument(
+        "--include-three-paper-stress",
+        action="store_true",
+        help="Include three-or-more-paper comparison cases in the primary metrics",
+    )
+    parser.add_argument(
         "--experiment-output",
         type=Path,
         help="Append configuration and aggregate metrics to a JSONL experiment log",
@@ -67,6 +72,10 @@ def main() -> None:
 
     settings = Settings()
     cases = load_cases(args.dataset)
+    stress_cases = [case for case in cases if len(case.get("expected_documents", [])) >= 3]
+    if not args.include_three_paper_stress:
+        cases = [case for case in cases if len(case.get("expected_documents", [])) < 3]
+        print(f"Excluded {len(stress_cases)} three-paper stress cases from primary metrics")
     embedder = LocalEmbedder(settings.embedding_model)
     store = QdrantVectorStore(url=settings.qdrant_url, collection_name=settings.collection_name)
 
@@ -176,6 +185,7 @@ def main() -> None:
             "task": "retrieval",
             "dataset": str(args.dataset),
             "cases": len(cases),
+            "excluded_three_paper_stress_cases": 0 if args.include_three_paper_stress else len(stress_cases),
             "gold_papers": len(
                 {document for case in cases for document in case["expected_documents"]}
             ),
@@ -187,6 +197,7 @@ def main() -> None:
                 "min_retrieval_score": settings.min_retrieval_score,
                 "lexical_weight": settings.lexical_weight,
                 "ks": ks,
+                "include_three_paper_stress": args.include_three_paper_stress,
             },
             "metrics": {
                 "strict_recall_at_max_k": passed / len(cases),

@@ -1,5 +1,6 @@
 from app.models import SearchResult
 from app.paper_registry import resolve_requested_papers
+from app.query_router import route_query
 from app.rag import RAGService, _multi_hop_source_failures, _required_document_coverage
 from app.retrieval import search_multi_hop
 
@@ -44,13 +45,24 @@ def test_registry_resolves_named_papers_to_indexed_filenames() -> None:
         "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification.pdf",
         "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
     ]
-
     resolved = resolve_requested_papers("Compare HEEGNet and LATTE.", documents)
 
     assert [(item.key, item.document_name) for item in resolved] == [
         ("heegnet", documents[1]),
         ("latte", documents[0]),
     ]
+
+
+def test_router_uses_summary_for_three_named_papers() -> None:
+    route = route_query("Compare HEEGNet, LATTE, and HyBRA.")
+
+    assert route.mode == "multi_summary"
+
+
+def test_router_keeps_two_named_papers_on_comparison_path() -> None:
+    route = route_query("Compare HEEGNet and LATTE.")
+
+    assert route.mode == "multi_hop"
 
 
 def test_multi_hop_reserves_evidence_for_every_requested_paper() -> None:

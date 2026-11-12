@@ -21,7 +21,7 @@ class AskRequest(BaseModel):
     question: Annotated[str, Field(min_length=1, max_length=2_000)]
     limit: Annotated[int | None, Field(ge=1, le=10)] = None
     document: Annotated[str | None, Field(min_length=1, max_length=255)] = None
-    retrieval_mode: Literal["auto", "single", "multi_hop"] = "auto"
+    retrieval_mode: Literal["auto", "single", "multi_hop", "multi_summary"] = "auto"
 
 
 class Citation(BaseModel):

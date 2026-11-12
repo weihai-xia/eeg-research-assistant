@@ -31,19 +31,21 @@ def decompose_query(question: str) -> list[tuple[str, str]]:
 def route_query(question: str, *, forced_mode: str = "auto") -> RouteDecision:
     """Classify a query without an extra model call.
 
-    ``single`` is the safe default. ``multi_hop`` is selected for explicit
-    comparisons or multiple recognizable model/paper entities. The router is
-    intentionally conservative so ordinary questions do not pay the multi-hop
-    context cost.
+    ``single`` is the safe default. Explicit two-paper questions use
+    ``multi_hop`` comparison. Three or more named papers use
+    ``multi_summary``: source-by-source evidence summaries without forcing an
+    unsupported global comparison.
     """
-    if forced_mode not in {"auto", "single", "multi_hop"}:
-        raise ValueError("retrieval_mode must be auto, single, or multi_hop")
+    if forced_mode not in {"auto", "single", "multi_hop", "multi_summary"}:
+        raise ValueError("retrieval_mode must be auto, single, multi_hop, or multi_summary")
     if forced_mode != "auto":
         return RouteDecision(forced_mode, 1.0, ("forced by request",))
     text = question.lower()
     cue_hits = tuple(cue for cue in _MULTI_CUES if cue in text)
     entities = _entity_count(question)
-    if entities >= 2:
+    if entities >= 3:
+        return RouteDecision("multi_summary", 0.95, (f"recognized entities: {entities}",))
+    if entities == 2:
         return RouteDecision("multi_hop", 0.95, (f"recognized entities: {entities}",))
     if cue_hits and entities >= 1:
         return RouteDecision("multi_hop", 0.85, (f"comparison cues: {', '.join(cue_hits[:3])}",))

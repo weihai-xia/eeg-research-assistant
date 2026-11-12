@@ -299,8 +299,14 @@ class RAGService:
         self.lexical_weight = lexical_weight
         self.last_route = RouteDecision("single", 1.0, ("not queried",))
 
-    def _answer_multi_hop(self, question: str, sources: list[SearchResult]) -> str:
-        """Extract supported findings per paper, then compose a comparison."""
+    def _answer_multi_hop(
+        self,
+        question: str,
+        sources: list[SearchResult],
+        *,
+        summary_only: bool = False,
+    ) -> str:
+        """Extract per-paper findings, optionally followed by a comparison."""
         evidence_indices = _evidence_indices_by_document(sources)
         grouped_sources: dict[str, list[SearchResult]] = {}
         for source in sources:
@@ -322,10 +328,13 @@ class RAGService:
                 continue
             notes.append(_remap_local_evidence_labels(local_answer, evidence_indices[document]))
 
+        source_notes = "\n\n".join(notes)
+        if summary_only:
+            return f"Sources:\n{source_notes}"
         return _synthesize_multi_hop_answer(
             self.provider,
             question=question,
-            source_notes="\n\n".join(notes),
+            source_notes=source_notes,
         )
 
     def ask(
@@ -360,7 +369,7 @@ class RAGService:
                 decision = RouteDecision("single", 0.60, decision.reasons + ("probe stayed single",))
                 self.last_route = decision
                 sources = probe_sources
-        elif decision.mode == "multi_hop" and document_name is None:
+        elif decision.mode in {"multi_hop", "multi_summary"} and document_name is None:
             sources = search_multi_hop(
                 question,
                 embedder=self.embedder,
@@ -387,7 +396,7 @@ class RAGService:
         store_catalog = getattr(self.store, "list_documents", list)()
         document_names = [str(item["document"]) for item in store_catalog if "document" in item]
         coverage_ok, missing_entities = _required_document_coverage(question, sources, document_names)
-        if decision.mode == "multi_hop" and not coverage_ok:
+        if decision.mode in {"multi_hop", "multi_summary"} and not coverage_ok:
             missing = ", ".join(missing_entities)
             return RAGAnswer(
                 answer=f"The retrieved evidence is insufficient for all requested sources: {missing}.",
@@ -396,17 +405,18 @@ class RAGService:
             )
 
         context = format_grouped_evidence(sources) if decision.mode == "multi_hop" else format_evidence(sources)
-        answer = (
-            self._answer_multi_hop(question, sources)
-            if decision.mode == "multi_hop"
-            else self.provider.answer(question=question, context=context)
-        )
+        if decision.mode == "multi_summary":
+            answer = self._answer_multi_hop(question, sources, summary_only=True)
+        elif decision.mode == "multi_hop":
+            answer = self._answer_multi_hop(question, sources)
+        else:
+            answer = self.provider.answer(question=question, context=context)
         # A refusal is allowed without citations. Remove model placeholder
         # labels so an honest refusal never presents fake-looking references.
         if answer_declines(answer):
             answer = _EVIDENCE_PLACEHOLDER_RE.sub("", answer)
         failures = _citation_failures(answer, sources)
-        if decision.mode == "multi_hop":
+        if decision.mode in {"multi_hop", "multi_summary"}:
             failures.extend(_multi_hop_source_failures(answer, sources))
         if failures:
             answer = _repair_answer_once(
@@ -417,7 +427,7 @@ class RAGService:
                 failures=failures,
             )
         validation_ok = validate_answer_citations(answer, sources)
-        if decision.mode == "multi_hop":
+        if decision.mode in {"multi_hop", "multi_summary"}:
             validation_ok = validation_ok and not _multi_hop_source_failures(answer, sources)
         if not validation_ok:
             return RAGAnswer(
