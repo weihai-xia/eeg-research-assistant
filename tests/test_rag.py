@@ -1,9 +1,11 @@
 from app.models import SearchResult
 from app.rag import (
     RAGService,
+    _repair_answer_once,
     answer_declines,
     citation_support_details,
     format_evidence,
+    format_grouped_evidence,
     validate_answer_citations,
 )
 from app.retrieval import rerank
@@ -52,6 +54,26 @@ class InvalidCitationProvider(FakeProvider):
         return "The method is described in the paper [Evidence 99]."
 
 
+class RepairingProvider(FakeProvider):
+    def __init__(self) -> None:
+        super().__init__()
+        self.repair_calls = 0
+
+    def answer(self, *, question: str, context: str) -> str:
+        return "HEEGNet uses a recurrent language decoder with 99 accuracy [Evidence 1]."
+
+    def repair_answer(
+        self,
+        *,
+        question: str,
+        context: str,
+        draft: str,
+        failures: list[str],
+    ) -> str:
+        self.repair_calls += 1
+        return "HEEGNet uses a domain-specific alignment module [Evidence 1]."
+
+
 def source(score: float = 0.8) -> SearchResult:
     return SearchResult(
         chunk_id="chunk-001",
@@ -89,6 +111,30 @@ def test_format_evidence_keeps_backend_citation_metadata() -> None:
     assert "Document: HEEGNet.pdf" in evidence
     assert "Page: 6" in evidence
     assert "Chunk ID: chunk-001" in evidence
+
+
+def test_grouped_evidence_preserves_original_source_label_numbers() -> None:
+    latte = SearchResult(
+        chunk_id="latte-001",
+        document_name="LATTE.pdf",
+        page_number=2,
+        score=0.8,
+        text="LATTE uses Lorentz attention.",
+    )
+    heegnet_second = SearchResult(
+        chunk_id="chunk-002",
+        document_name="HEEGNet.pdf",
+        page_number=7,
+        score=0.7,
+        text="HEEGNet aligns moment statistics.",
+    )
+
+    evidence = format_grouped_evidence([source(), latte, heegnet_second])
+
+    assert "=== SOURCE: HEEGNet.pdf ===" in evidence
+    assert "[Evidence 1]" in evidence
+    assert "[Evidence 3]" in evidence
+    assert "=== SOURCE: LATTE.pdf ===\n[Evidence 2]" in evidence
 
 
 def test_rag_returns_sources_from_retriever_not_provider() -> None:
@@ -189,3 +235,38 @@ def test_out_of_range_model_citation_is_withheld() -> None:
 
     assert result.insufficient_evidence is True
     assert "did not contain valid references" in result.answer
+
+
+def test_citation_failure_is_repaired_once() -> None:
+    provider = RepairingProvider()
+    service = RAGService(
+        embedder=FakeEmbedder(),
+        store=FakeStore([source()]),
+        provider=provider,
+        min_retrieval_score=0.35,
+    )
+
+    result = service.ask("How does HEEGNet align domains?", limit=5)
+
+    assert result.insufficient_evidence is False
+    assert provider.repair_calls == 1
+    assert "domain-specific alignment" in result.answer
+
+
+def test_repair_output_drops_draft_scaffolding() -> None:
+    class ScaffoldedRepairProvider:
+        def answer(self, *, question: str, context: str) -> str:
+            return "unused"
+
+        def repair_answer(self, **kwargs: object) -> str:
+            return "Draft:\nold answer\n\nCorrected Answer:\nSupported answer [Evidence 1]."
+
+    repaired = _repair_answer_once(
+        ScaffoldedRepairProvider(),
+        question="question",
+        context="context",
+        draft="draft",
+        failures=["failure"],
+    )
+
+    assert repaired == "Supported answer [Evidence 1]."

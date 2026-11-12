@@ -21,6 +21,8 @@ _INSUFFICIENT_RE = re.compile(
     re.IGNORECASE,
 )
 _EVIDENCE_LABEL_RE = re.compile(r"\[Evidence\s+(\d+)\]", re.IGNORECASE)
+_EVIDENCE_PLACEHOLDER_RE = re.compile(r"\s*\[Evidence\s+[A-Za-z]+\]", re.IGNORECASE)
+_CORRECTED_ANSWER_RE = re.compile(r"(?:^|\n)Corrected Answer:\s*", re.IGNORECASE)
 _TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
 _CLAIM_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "by", "can", "does", "for",
@@ -135,21 +137,129 @@ def format_evidence(sources: list[SearchResult]) -> str:
 
 def format_grouped_evidence(sources: list[SearchResult]) -> str:
     """Format multi-hop context with explicit document boundaries."""
-    groups: dict[str, list[SearchResult]] = {}
-    for source in sources:
-        groups.setdefault(source.document_name, []).append(source)
+    # Preserve the source-list Evidence numbering even when grouping changes
+    # display order. Citation validation uses positions in ``sources``.
+    groups: dict[str, list[tuple[int, SearchResult]]] = {}
+    for index, source in enumerate(sources, start=1):
+        groups.setdefault(source.document_name, []).append((index, source))
     blocks: list[str] = []
-    index = 1
     for document, document_sources in groups.items():
         evidence = [f"=== SOURCE: {document} ==="]
-        for source in document_sources:
+        for index, source in document_sources:
             evidence.append(
                 f"[Evidence {index}]\nDocument: {source.document_name}\n"
                 f"Page: {source.page_number}\nChunk ID: {source.chunk_id}\nContent:\n{source.text}"
             )
-            index += 1
         blocks.append("\n".join(evidence))
     return "\n\n".join(blocks)
+
+
+def _evidence_indices_by_document(sources: list[SearchResult]) -> dict[str, list[int]]:
+    indices: dict[str, list[int]] = {}
+    for index, source in enumerate(sources, start=1):
+        indices.setdefault(source.document_name, []).append(index)
+    return indices
+
+
+def _remap_local_evidence_labels(answer: str, global_indices: list[int]) -> str:
+    """Map a source-only Evidence 1..N answer to its global labels."""
+    def replacement(match: re.Match[str]) -> str:
+        local_index = int(match.group(1))
+        if 1 <= local_index <= len(global_indices):
+            return f"[Evidence {global_indices[local_index - 1]}]"
+        return match.group(0)
+
+    return _EVIDENCE_LABEL_RE.sub(replacement, answer)
+
+
+def _citation_failures(answer: str, sources: list[SearchResult]) -> list[str]:
+    """Return actionable validation feedback for one bounded repair retry."""
+    if answer_declines(answer):
+        return []
+    supported, failures = citation_support_details(answer, sources)
+    return [] if supported else failures
+
+
+def _multi_hop_source_failures(answer: str, sources: list[SearchResult]) -> list[str]:
+    """Ensure a non-refusal multi-paper answer cites every retrieved source."""
+    if answer_declines(answer):
+        return []
+    labels = {int(value) for value in _EVIDENCE_LABEL_RE.findall(answer)}
+    cited_documents = {
+        source.document_name
+        for index, source in enumerate(sources, start=1)
+        if index in labels
+    }
+    required_documents = list(dict.fromkeys(source.document_name for source in sources))
+    return [
+        f"missing cited evidence from required source: {document}"
+        for document in required_documents
+        if document not in cited_documents
+    ]
+
+
+def _source_answer(
+    provider: AnswerProvider,
+    *,
+    question: str,
+    document: str,
+    sources: list[SearchResult],
+) -> str:
+    """Ask for one paper's evidence-backed note, with a generic fallback."""
+    context = format_evidence(sources)
+    method = getattr(provider, "answer_source", None)
+    if callable(method):
+        return method(question=question, document=document, context=context)
+    return provider.answer(
+        question=(
+            f"For {document} only, give at most two directly supported findings "
+            f"relevant to this question, with Evidence labels: {question}"
+        ),
+        context=context,
+    )
+
+
+def _synthesize_multi_hop_answer(
+    provider: AnswerProvider,
+    *,
+    question: str,
+    source_notes: str,
+) -> str:
+    """Synthesize validated per-paper notes using a stable answer shape."""
+    method = getattr(provider, "synthesize_multi_hop", None)
+    if callable(method):
+        return method(question=question, source_notes=source_notes)
+    return provider.answer(
+        question=(
+            f"Answer this multi-paper question using the notes only: {question}\n"
+            "Use headings Sources: and Comparison:, and preserve all Evidence labels."
+        ),
+        context=source_notes,
+    )
+
+
+def _repair_answer_once(
+    provider: AnswerProvider,
+    *,
+    question: str,
+    context: str,
+    draft: str,
+    failures: list[str],
+) -> str:
+    """Perform at most one evidence-constrained retry after citation failure."""
+    method = getattr(provider, "repair_answer", None)
+    if callable(method):
+        repaired = method(question=question, context=context, draft=draft, failures=failures)
+    else:
+        repaired = provider.answer(
+            question=(
+                f"Rewrite the draft below using only supported claims and valid Evidence labels. "
+                f"Question: {question}\nDraft: {draft}\nValidation failures: {'; '.join(failures)}"
+            ),
+            context=context,
+        )
+    marker = _CORRECTED_ANSWER_RE.search(repaired)
+    return repaired[marker.end():].strip() if marker else repaired
 
 
 def _required_document_coverage(
@@ -188,6 +298,35 @@ class RAGService:
         self.min_retrieval_score = min_retrieval_score
         self.lexical_weight = lexical_weight
         self.last_route = RouteDecision("single", 1.0, ("not queried",))
+
+    def _answer_multi_hop(self, question: str, sources: list[SearchResult]) -> str:
+        """Extract supported findings per paper, then compose a comparison."""
+        evidence_indices = _evidence_indices_by_document(sources)
+        grouped_sources: dict[str, list[SearchResult]] = {}
+        for source in sources:
+            grouped_sources.setdefault(source.document_name, []).append(source)
+
+        notes: list[str] = []
+        for document, document_sources in grouped_sources.items():
+            local_answer = _source_answer(
+                self.provider,
+                question=question,
+                document=document,
+                sources=document_sources,
+            )
+            if answer_declines(local_answer):
+                notes.append(f"Source: {document}\n- Evidence is insufficient for the requested aspect.")
+                continue
+            if not validate_answer_citations(local_answer, document_sources):
+                notes.append(f"Source: {document}\n- Evidence is insufficient for the requested aspect.")
+                continue
+            notes.append(_remap_local_evidence_labels(local_answer, evidence_indices[document]))
+
+        return _synthesize_multi_hop_answer(
+            self.provider,
+            question=question,
+            source_notes="\n\n".join(notes),
+        )
 
     def ask(
         self,
@@ -257,8 +396,30 @@ class RAGService:
             )
 
         context = format_grouped_evidence(sources) if decision.mode == "multi_hop" else format_evidence(sources)
-        answer = self.provider.answer(question=question, context=context)
-        if not validate_answer_citations(answer, sources):
+        answer = (
+            self._answer_multi_hop(question, sources)
+            if decision.mode == "multi_hop"
+            else self.provider.answer(question=question, context=context)
+        )
+        # A refusal is allowed without citations. Remove model placeholder
+        # labels so an honest refusal never presents fake-looking references.
+        if answer_declines(answer):
+            answer = _EVIDENCE_PLACEHOLDER_RE.sub("", answer)
+        failures = _citation_failures(answer, sources)
+        if decision.mode == "multi_hop":
+            failures.extend(_multi_hop_source_failures(answer, sources))
+        if failures:
+            answer = _repair_answer_once(
+                self.provider,
+                question=question,
+                context=context,
+                draft=answer,
+                failures=failures,
+            )
+        validation_ok = validate_answer_citations(answer, sources)
+        if decision.mode == "multi_hop":
+            validation_ok = validation_ok and not _multi_hop_source_failures(answer, sources)
+        if not validation_ok:
             return RAGAnswer(
                 answer=(
                     "The generated answer did not contain valid references to the "

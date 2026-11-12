@@ -19,6 +19,70 @@ supports a reasonable interpretation, clearly label it as an inference and cite 
 If the evidence cannot support an answer, say exactly that the evidence is
 insufficient and explain briefly what is missing."""
         user_prompt = f"""Evidence:\n{context}\n\nQuestion: {question}"""
+        return self._chat(system_prompt=system_prompt, user_prompt=user_prompt)
+
+    def answer_source(self, *, question: str, document: str, context: str) -> str:
+        """Extract only claims that one paper directly supports."""
+        system_prompt = """You extract evidence from one EEG research paper.
+Use only the supplied evidence and do not infer facts from paper names. Return
+exactly this structure:
+
+Source: <document name>
+- <directly supported claim> [Evidence N]
+- <directly supported claim> [Evidence N]
+
+Use at most two short bullets. If the evidence does not support the requested
+aspect, return exactly:
+Source: <document name>
+- Evidence is insufficient for the requested aspect.
+"""
+        user_prompt = (
+            f"Document: {document}\nQuestion: {question}\n\n"
+            f"Evidence from this document only:\n{context}"
+        )
+        return self._chat(system_prompt=system_prompt, user_prompt=user_prompt)
+
+    def synthesize_multi_hop(self, *, question: str, source_notes: str) -> str:
+        """Compose a comparison from already grounded per-source notes."""
+        system_prompt = """You synthesize a multi-paper EEG answer from grounded source notes.
+Do not add facts beyond the notes. Preserve the Evidence labels already present
+in the notes. Return exactly this structure:
+
+Sources:
+- <paper or method>: <one supported finding> [Evidence N]
+- <paper or method>: <one supported finding> [Evidence N]
+
+Comparison:
+- <only a comparison directly supported by the source findings> [Evidence N] [Evidence M]
+
+If any required source note says evidence is insufficient, state that limitation
+in its bullet without an Evidence label. Never write placeholder labels such as
+`[Evidence N]` or `[Evidence M]`. Do not claim that all papers solve the same
+task unless the notes say so."""
+        user_prompt = f"Question: {question}\n\nGrounded source notes:\n{source_notes}"
+        return self._chat(system_prompt=system_prompt, user_prompt=user_prompt)
+
+    def repair_answer(
+        self,
+        *,
+        question: str,
+        context: str,
+        draft: str,
+        failures: list[str],
+    ) -> str:
+        """Make one bounded, evidence-only correction after validation fails."""
+        system_prompt = """You repair a grounded EEG research answer after citation validation failed.
+Use only the supplied evidence. Remove unsupported claims rather than guessing.
+Every factual bullet must include valid [Evidence N] labels from the evidence.
+Keep the requested answer structure and return only the corrected answer."""
+        feedback = "\n".join(f"- {failure}" for failure in failures[:5])
+        user_prompt = (
+            f"Question: {question}\n\nEvidence:\n{context}\n\n"
+            f"Draft:\n{draft}\n\nValidation failures:\n{feedback}"
+        )
+        return self._chat(system_prompt=system_prompt, user_prompt=user_prompt)
+
+    def _chat(self, *, system_prompt: str, user_prompt: str) -> str:
         response = httpx.post(
             f"{self.base_url}/api/chat",
             json={

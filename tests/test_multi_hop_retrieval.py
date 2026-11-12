@@ -1,6 +1,6 @@
 from app.models import SearchResult
 from app.paper_registry import resolve_requested_papers
-from app.rag import _required_document_coverage
+from app.rag import RAGService, _multi_hop_source_failures, _required_document_coverage
 from app.retrieval import search_multi_hop
 
 
@@ -79,3 +79,60 @@ def test_coverage_reports_a_named_paper_missing_from_retrieval() -> None:
 
     assert not covered
     assert missing == ["latte"]
+
+
+def test_multi_hop_answer_must_cite_every_retrieved_paper() -> None:
+    sources = [
+        _source("h-1", "HEEGNet.pdf", 0.9),
+        _source("l-1", "LATTE.pdf", 0.8),
+    ]
+
+    failures = _multi_hop_source_failures("HEEGNet aligns domains [Evidence 1].", sources)
+
+    assert failures == ["missing cited evidence from required source: LATTE.pdf"]
+
+
+class MultiHopProvider:
+    def answer(self, *, question: str, context: str) -> str:
+        raise AssertionError("multi-hop flow should use source and synthesis prompts")
+
+    def answer_source(self, *, question: str, document: str, context: str) -> str:
+        if "heegnet" in document.lower():
+            return "Source: HEEGNet\n- HEEGNet uses moment alignment. [Evidence 1]"
+        return "Source: LATTE\n- LATTE uses Lorentz attention. [Evidence 1]"
+
+    def synthesize_multi_hop(self, *, question: str, source_notes: str) -> str:
+        assert "[Evidence 1]" in source_notes
+        assert "[Evidence 2]" in source_notes
+        return (
+            "Sources:\n"
+            "- HEEGNet uses moment alignment [Evidence 1].\n"
+            "- LATTE uses Lorentz attention [Evidence 2].\n\n"
+            "Comparison:\n"
+            "- HEEGNet uses alignment whereas LATTE uses attention [Evidence 1] [Evidence 2]."
+        )
+
+
+def test_multi_hop_generates_per_source_notes_then_a_cited_synthesis(monkeypatch) -> None:
+    import app.rag as rag_module
+
+    heegnet = "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf"
+    latte = "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification.pdf"
+    sources = [
+        SearchResult("h-1", heegnet, 1, 0.9, "HEEGNet uses moment alignment."),
+        SearchResult("l-1", latte, 1, 0.8, "LATTE uses Lorentz attention."),
+    ]
+    store = PerDocumentStore()
+    store.by_document = {heegnet: [sources[0]], latte: [sources[1]]}
+    monkeypatch.setattr(rag_module, "search_multi_hop", lambda *args, **kwargs: sources)
+    service = RAGService(
+        embedder=FakeEmbedder(),
+        store=store,
+        provider=MultiHopProvider(),
+        min_retrieval_score=0.35,
+    )
+
+    result = service.ask("Compare HEEGNet and LATTE.", limit=4, retrieval_mode="multi_hop")
+
+    assert result.insufficient_evidence is False
+    assert "Comparison:" in result.answer
