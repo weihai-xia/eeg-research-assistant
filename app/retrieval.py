@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 
 from app.embeddings import LocalEmbedder
 from app.models import SearchResult
+from app.paper_registry import resolve_requested_papers
 from app.query_router import decompose_query
 from app.vector_store import QdrantVectorStore
 
@@ -165,51 +166,31 @@ def search_multi_hop(
     # paper from consuming the entire multi-hop context.
     catalog = getattr(store, "list_documents", list)()
     document_names = [str(item["document"]) for item in catalog if "document" in item]
-    hints = {
-        "heegnet": ("heegnet",),
-        "latte": ("latte",),
-        "hybra": ("hybra",),
-        "conformer": ("conformer",),
-        "stgate": ("stgate",),
-        "moce": ("mixture-of-curvature", "moce"),
-        "eeg-moce": ("mixture-of-curvature", "moce"),
-        "spdim": ("spdim",),
-        "sahgnn": ("sahgnn",),
-        "hcfsln": ("hcfsln",),
-        "foundation": ("foundation-model",),
-        "riemannian": ("riemannian",),
-    }
-    question = query.lower()
-    hinted_documents: list[str] = []
-    document_entities: dict[str, str] = {}
-    for entity, patterns in hints.items():
-        if entity not in question:
-            continue
-        for name in document_names:
-            if any(pattern in name.lower() for pattern in patterns):
-                hinted_documents.append(name)
-                document_entities[name] = entity
-    hinted_documents = list(dict.fromkeys(hinted_documents))
-    selected: list[SearchResult] = []
+    requested_papers = resolve_requested_papers(query, document_names)
     subqueries = dict(decompose_query(query))
-    if len(hinted_documents) >= 2:
-        per_document_limit = max(4, limit // 2)
-        for document in hinted_documents[:6]:
-            document_query = query
-            entity = document_entities.get(document)
-            if entity in subqueries:
-                document_query = subqueries[entity]
-            selected.extend(
-                search(
-                    document_query,
-                    embedder=embedder,
-                    store=store,
-                    limit=per_document_limit,
-                    document_name=document,
-                    lexical_weight=lexical_weight,
-                )
+    if len(requested_papers) >= 2:
+        # Reserve enough context for every named paper.  The remaining slots
+        # are filled globally, but can never evict the per-paper evidence.
+        quota = max(1, min(3, limit // (len(requested_papers) + 1)))
+        candidates: list[SearchResult] = []
+        reserved: list[SearchResult] = []
+        for paper in requested_papers[:6]:
+            document_query = subqueries.get(paper.key, query)
+            paper_candidates = search(
+                document_query,
+                embedder=embedder,
+                store=store,
+                limit=max(4, quota * 2),
+                document_name=paper.document_name,
+                lexical_weight=lexical_weight,
             )
-        return rerank(query, selected, limit=limit, lexical_weight=lexical_weight)
+            candidates.extend(paper_candidates)
+            reserved.extend(
+                rerank(document_query, paper_candidates, limit=quota, lexical_weight=lexical_weight)
+            )
+        reserved_ids = {item.chunk_id for item in reserved}
+        remaining = rerank(query, candidates, limit=len(candidates), lexical_weight=lexical_weight)
+        return (reserved + [item for item in remaining if item.chunk_id not in reserved_ids])[:limit]
 
     pool = search(
         query,

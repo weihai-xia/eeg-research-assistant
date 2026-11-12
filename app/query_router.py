@@ -3,6 +3,8 @@
 import re
 from dataclasses import dataclass
 
+from app.paper_registry import extract_entities
+
 
 @dataclass(frozen=True)
 class RouteDecision:
@@ -16,42 +18,8 @@ _MULTI_CUES = (
     "across", "between", "respectively", "\u5206\u522b", "\u6bd4\u8f83", "\u5bf9\u6bd4", "\u5171\u540c", "\u8054\u7cfb",
     "\u5dee\u5f02", "\u54ea\u4e9b\u65b9\u6cd5", "\u591a\u7bc7\u8bba\u6587", "\u7ed3\u5408",
 )
-_KNOWN_ENTITIES = (
-    "heegnet", "latte", "hybra", "eeg-moce", "moce", "stgate", "conformer",
-    "eegconformer", "spdim", "sahgnn", "hcfsln", "eisatc", "stanet",
-    "core-sleep", "coresleep", "eeg-transformer", "global adaptive transformer",
-)
-
-ENTITY_ALIASES = {
-    "heegnet": "heegnet",
-    "latte": "latte",
-    "hybra": "hybra",
-    "eeg-moce": "moce",
-    "moce": "moce",
-    "stgate": "stgate",
-    "conformer": "conformer",
-    "eegconformer": "conformer",
-    "spdim": "spdim",
-    "sahgnn": "sahgnn",
-    "hcfsln": "hcfsln",
-    "eisatc": "eisatc",
-    "stanet": "stanet",
-    "core-sleep": "core-sleep",
-    "coresleep": "core-sleep",
-    "eeg-transformer": "eeg-transformer",
-    "global adaptive transformer": "global adaptive transformer",
-}
-
-
 def _entity_count(question: str) -> int:
     return len(extract_entities(question))
-
-
-def extract_entities(question: str) -> list[str]:
-    """Return distinct known method entities mentioned in a question."""
-    text = question.lower()
-    found = [canonical for alias, canonical in ENTITY_ALIASES.items() if alias in text]
-    return list(dict.fromkeys(found))
 
 
 def decompose_query(question: str) -> list[tuple[str, str]]:

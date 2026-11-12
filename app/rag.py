@@ -5,6 +5,7 @@ from typing import Protocol
 
 from app.embeddings import LocalEmbedder
 from app.models import RAGAnswer, SearchResult
+from app.paper_registry import extract_entities, resolve_requested_papers
 from app.query_router import RouteDecision, likely_multi_source, route_query
 from app.retrieval import search, search_multi_hop
 from app.vector_store import QdrantVectorStore
@@ -151,32 +152,24 @@ def format_grouped_evidence(sources: list[SearchResult]) -> str:
     return "\n\n".join(blocks)
 
 
-def _required_document_coverage(question: str, sources: list[SearchResult]) -> tuple[bool, list[str]]:
+def _required_document_coverage(
+    question: str,
+    sources: list[SearchResult],
+    document_names: list[str],
+) -> tuple[bool, list[str]]:
     """Check that each explicitly named method has a matching source document."""
-    patterns = {
-        "heegnet": ("heegnet",),
-        "latte": ("latte",),
-        "hybra": ("hybra",),
-        "moce": ("mixture-of-curvature", "moce"),
-        "conformer": ("conformer",),
-        "stgate": ("stgate",),
-        "spdim": ("spdim",),
-        "sahgnn": ("sahgnn",),
-        "hcfsln": ("hcfsln",),
-    }
-    text = question.lower()
-    required = [
-        entity for entity, aliases in patterns.items()
-        if entity in text
-    ]
-    # Only enforce coverage when at least two named entities were resolved.
-    if len(required) < 2:
-        return True, required
-    covered = [
-        entity for entity in required
-        if any(alias in source.document_name.lower() for source in sources for alias in patterns[entity])
-    ]
-    return len(covered) == len(required), [entity for entity in required if entity not in covered]
+    required = resolve_requested_papers(question, document_names)
+    # If a named paper has not been indexed, it is intentionally treated as
+    # missing evidence rather than silently disappearing from the requirement.
+    required_keys = extract_entities(question)
+    if len(required_keys) < 2:
+        return True, required_keys
+    resolved_keys = {paper.key for paper in required}
+    source_names = {source.document_name for source in sources}
+    covered = [paper for paper in required if paper.document_name in source_names]
+    missing = [key for key in required_keys if key not in resolved_keys]
+    missing.extend(paper.key for paper in required if paper not in covered)
+    return not missing, missing
 
 
 class RAGService:
@@ -252,7 +245,9 @@ class RAGService:
                 insufficient_evidence=True,
             )
 
-        coverage_ok, missing_entities = _required_document_coverage(question, sources)
+        store_catalog = getattr(self.store, "list_documents", list)()
+        document_names = [str(item["document"]) for item in store_catalog if "document" in item]
+        coverage_ok, missing_entities = _required_document_coverage(question, sources, document_names)
         if decision.mode == "multi_hop" and not coverage_ok:
             missing = ", ".join(missing_entities)
             return RAGAnswer(
