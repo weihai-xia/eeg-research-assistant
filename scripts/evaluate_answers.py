@@ -9,6 +9,7 @@ from pathlib import Path
 
 from app.config import Settings
 from app.embeddings import LocalEmbedder
+from app.evaluation_policy import select_primary_cases
 from app.ollama_provider import OllamaProvider
 from app.rag import RAGService, validate_answer_citations
 from app.vector_store import QdrantVectorStore
@@ -63,9 +64,9 @@ def main() -> None:
     )
     parser.add_argument("--id", dest="case_ids", action="append", help="Evaluate only this case ID")
     parser.add_argument(
-        "--include-three-paper-stress",
+        "--include-experimental",
         action="store_true",
-        help="Include three-or-more-paper comparison cases in the primary metrics",
+        help="Include table, numeric, and non-curated comparison cases",
     )
     parser.add_argument("--offset", type=int, default=0, help="Start index in selected cases")
     parser.add_argument("--case-limit", type=int, default=None, help="Maximum cases to evaluate")
@@ -98,10 +99,10 @@ def main() -> None:
     )
 
     cases = load_cases(args.dataset)
-    stress_cases = [case for case in cases if len(case.get("expected_documents", [])) >= 3]
-    if not args.include_three_paper_stress and not args.case_ids:
-        cases = [case for case in cases if len(case.get("expected_documents", [])) < 3]
-        print(f"Excluded {len(stress_cases)} three-paper stress cases from primary metrics")
+    original_count = len(cases)
+    if not args.include_experimental and not args.case_ids:
+        cases = select_primary_cases(cases)
+        print(f"Excluded {original_count - len(cases)} experimental cases from primary metrics")
     if args.case_ids:
         selected = set(args.case_ids)
         cases = [case for case in cases if case["id"] in selected]
@@ -199,7 +200,7 @@ def main() -> None:
             "task": "answer_quality",
             "dataset": str(args.dataset),
             "cases": len(cases),
-            "excluded_three_paper_stress_cases": 0 if args.include_three_paper_stress else len(stress_cases),
+            "excluded_experimental_cases": 0 if args.include_experimental else original_count - len(cases),
             "config": {
                 "embedding_model": settings.embedding_model,
                 "chunk_size": settings.chunk_size,
@@ -210,7 +211,7 @@ def main() -> None:
                 "min_retrieval_score": settings.min_retrieval_score,
                 "lexical_weight": settings.lexical_weight,
                 "ollama_model": settings.ollama_model,
-                "include_three_paper_stress": args.include_three_paper_stress,
+                "include_experimental": args.include_experimental,
             },
             "metrics": {
                 "answer_quality": passed / len(cases),

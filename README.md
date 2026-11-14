@@ -172,12 +172,15 @@ multilingual retrieval model.
      --experiment-output data/eval/experiment_results.jsonl
    ```
 
-   Primary evaluation excludes the 17 three-paper stress cases by default. Include
-   them explicitly when measuring the experimental multi-summary path:
+   The checked-in evaluation corpus retains 100 positive questions, but the primary
+   benchmark intentionally uses 38 reliable cases: 33 single-paper concept questions
+   and 5 curated two-paper comparisons. It excludes table/numeric questions, broad
+   comparisons with ambiguous answer criteria, and three-paper stress cases. Include
+   the full experimental corpus explicitly when diagnosing those capabilities:
 
    ```bash
    HF_HUB_OFFLINE=1 uv run python -m scripts.evaluate_retrieval \
-     --include-three-paper-stress
+     --include-experimental
    ```
 
    Answer-quality evaluation supports the same `--experiment-output` option. Each record stores

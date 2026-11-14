@@ -103,7 +103,12 @@ def main() -> None:
         if not row.get("expected_refusal", False) and row.get("insufficient_evidence", False)
     ]
     for row in answer_failures:
-        topic_stats[topic(str(row["id"]))]["answer_failures"] += 1
+        stats = topic_stats[topic(str(row["id"]))]
+        stats["answer_failures"] += 1
+        if not stats.get("total"):
+            stats["total"] = sum(
+                1 for answer_row in answer_rows.values() if topic(str(answer_row["id"])) == topic(str(row["id"]))
+            )
 
     negative_false_accepts = [row for row in negative_rows if not row.get("insufficient_evidence", False)]
     report = {
@@ -143,7 +148,7 @@ def main() -> None:
         lines.append(f"- {key}: {value}")
     lines += ["", "## Topics with failures", "", "| Topic | Cases | Retrieval failures | Answer failures | Answer failure rate |", "|---|---:|---:|---:|---:|"]
     for name, stats in report["topics"].items():
-        lines.append(f"| {name} | {stats['total']} | {stats['failed']} | {stats.get('answer_failures', 0)} | {stats['answer_failure_rate']:.1%} |")
+        lines.append(f"| {name} | {stats.get('total', 0)} | {stats.get('failed', 0)} | {stats.get('answer_failures', 0)} | {stats['answer_failure_rate']:.1%} |")
     lines += ["", "## Questions needing Top-10", ""]
     lines += [f"- `{row['id']}`: first relevant rank {row['first_relevant_rank']}" for row in report["top10_needed"]] or ["- None"]
     lines += ["", "## Low-ranked / early non-gold papers", ""]
