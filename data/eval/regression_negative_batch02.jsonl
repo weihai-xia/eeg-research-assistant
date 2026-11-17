@@ -1,0 +1,5 @@
+{"id": "negative_mnist", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_patient_medication", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_legal_approval", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_heegnet_exact_gpu", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_conformer_patient_age", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}

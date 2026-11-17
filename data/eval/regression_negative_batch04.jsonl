@@ -1,0 +1,5 @@
+{"id": "negative_moce_missing_accuracy", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_latte_fmri", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_conformer_medication", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_sourcefree_labels", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
+{"id": "negative_hyperbolic_proof", "passed": true, "points_ok": true, "semantic_points_ok": true, "semantic_score": 1.0, "semantic_point_scores": {}, "citations_ok": true, "insufficient_evidence": true, "missing_points": []}
