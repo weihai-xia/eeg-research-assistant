@@ -74,6 +74,16 @@ multilingual retrieval model.
 
    If Docker Compose is running, skip this command and use the API already exposed on port 8000.
 
+   Run the Docker smoke test after the containers start:
+
+   ```bash
+   uv run python -m scripts.smoke_test_docker
+   ```
+
+   The smoke test waits for the embedding model to finish loading, then checks `/health`,
+   `/ready`, request IDs, dependency status, and the indexed-document response. It intentionally
+   does not call `/ask`, so it remains fast and does not spend time generating an Ollama answer.
+
    The API exposes `GET /health` as a lightweight liveness check and `GET /ready` as a
    dependency readiness check. `/ready` returns HTTP 503 until the configured Qdrant collection
    and Ollama model are available. Application logs are emitted as JSON and include a request ID,
