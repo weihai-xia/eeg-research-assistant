@@ -211,6 +211,19 @@ multilingual retrieval model.
    CPU run, retrieval over 103 papers averaged about 1.4 s, with BM25 accounting for about 1.3 s;
    local Ollama generation dominated total latency at roughly 87–101 s per answer.
 
+   Benchmark the online routing scenarios and Ollama warm-up behavior:
+
+   ```bash
+   HF_HUB_OFFLINE=1 uv run python -m scripts.benchmark_latency_scenarios \
+     --runs 2
+   ```
+
+   This records one first request and subsequent warm request for a single-paper answer, a
+   two-paper comparison, and a three-paper summary. Each record includes retrieval time,
+   per-paper source extraction, synthesis, repair, generation, total response time, and mean,
+   p50, and p95 summaries. The first request is a process-level warm-up measurement; it is not
+   guaranteed to unload a model that was already resident in Ollama.
+
    Evaluate generated answers (this calls the local Ollama model and may take several minutes):
 
    ```bash

@@ -1,6 +1,7 @@
 """Grounded question answering built on the validated Milestone 1 retriever."""
 
 import re
+import time
 from typing import Protocol
 
 from app.embeddings import LocalEmbedder
@@ -298,6 +299,7 @@ class RAGService:
         self.min_retrieval_score = min_retrieval_score
         self.lexical_weight = lexical_weight
         self.last_route = RouteDecision("single", 1.0, ("not queried",))
+        self.last_timings: dict[str, float] = {"retrieval_ms": 0.0}
 
     def _answer_multi_hop(
         self,
@@ -345,6 +347,8 @@ class RAGService:
         document_name: str | None = None,
         retrieval_mode: str = "auto",
     ) -> RAGAnswer:
+        retrieval_start = time.perf_counter()
+        self.last_timings = {"retrieval_ms": 0.0}
         decision = route_query(question, forced_mode=retrieval_mode)
         self.last_route = decision
         if decision.mode == "single" and document_name is None:
@@ -392,6 +396,7 @@ class RAGService:
                 document_name=document_name,
                 lexical_weight=self.lexical_weight,
             )
+        self.last_timings["retrieval_ms"] = (time.perf_counter() - retrieval_start) * 1000
         if not sources or sources[0].score < self.min_retrieval_score:
             return RAGAnswer(
                 answer="The retrieved evidence is insufficient to answer this question.",
