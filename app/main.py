@@ -26,23 +26,26 @@ logger = logging.getLogger("eeg_research_assistant.api")
 
 
 class AskRequest(BaseModel):
-    question: Annotated[str, Field(min_length=1, max_length=2_000)]
-    limit: Annotated[int | None, Field(ge=1, le=10)] = None
-    document: Annotated[str | None, Field(min_length=1, max_length=255)] = None
-    retrieval_mode: Literal["auto", "single", "multi_hop", "multi_summary"] = "auto"
+    question: Annotated[str, Field(min_length=1, max_length=2_000, description="Question about the indexed EEG papers.")]
+    limit: Annotated[int | None, Field(ge=1, le=10, description="Maximum evidence chunks returned.")] = None
+    document: Annotated[str | None, Field(min_length=1, max_length=255, description="Optional safe PDF filename filter.")] = None
+    retrieval_mode: Literal["auto", "single", "multi_hop", "multi_summary"] = Field(
+        default="auto",
+        description="Routing strategy: automatic, single-paper, two-paper comparison, or three-paper summary.",
+    )
 
 
 class Citation(BaseModel):
-    document: str
-    page: int
-    chunk_id: str
-    score: float
+    document: str = Field(description="Indexed PDF filename.")
+    page: int = Field(description="One-based PDF page number.")
+    chunk_id: str = Field(description="Deterministic indexed chunk identifier.")
+    score: float = Field(description="Final retrieval score.")
 
 
 class AskResponse(BaseModel):
-    answer: str
-    sources: list[Citation]
-    insufficient_evidence: bool
+    answer: str = Field(description="Grounded answer with Evidence labels when applicable.")
+    sources: list[Citation] = Field(description="Backend-owned citations for the answer.")
+    insufficient_evidence: bool = Field(description="Whether the retrieved evidence was insufficient.")
 
 
 class IngestResponse(BaseModel):
@@ -81,7 +84,16 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="EEG Research Assistant", lifespan=lifespan)
+app = FastAPI(
+    title="EEG Research Assistant API",
+    description=(
+        "Citation-preserving RAG service for indexed EEG research papers. "
+        "The API combines semantic and lexical retrieval, then uses a local Ollama model "
+        "to generate answers grounded in backend-owned citations."
+    ),
+    version="0.1.0",
+    lifespan=lifespan,
+)
 
 
 if Settings().cors_origins:
@@ -131,13 +143,18 @@ async def unhandled_exception(request: Request, exception: Exception) -> JSONRes
     )
 
 
-@app.get("/health")
+@app.get("/health", tags=["Operations"], summary="Liveness check")
 async def health(request: Request) -> dict[str, str]:
     settings: Settings = request.app.state.settings
     return {"status": "ok", "environment": settings.app_env, "model": settings.ollama_model}
 
 
-@app.get("/ready")
+@app.get(
+    "/ready",
+    tags=["Operations"],
+    summary="Dependency readiness check",
+    responses={503: {"description": "Qdrant collection or Ollama model is unavailable."}},
+)
 async def ready(request: Request) -> JSONResponse:
     """Check that the vector store and configured Ollama model are reachable."""
     settings: Settings = request.app.state.settings
@@ -175,8 +192,15 @@ async def ready(request: Request) -> JSONResponse:
     )
 
 
-@app.post("/ask", response_model=AskResponse)
+@app.post(
+    "/ask",
+    response_model=AskResponse,
+    tags=["RAG"],
+    summary="Ask a grounded EEG paper question",
+    responses={503: {"description": "Ollama is unavailable."}},
+)
 async def ask(payload: AskRequest, request: Request) -> AskResponse:
+    """Retrieve evidence and generate an answer with backend-owned citations."""
     settings: Settings = request.app.state.settings
     service: RAGService = request.app.state.rag_service
     try:
@@ -205,7 +229,13 @@ async def ask(payload: AskRequest, request: Request) -> AskResponse:
     )
 
 
-@app.post("/documents/ingest", response_model=IngestResponse)
+@app.post(
+    "/documents/ingest",
+    response_model=IngestResponse,
+    tags=["Documents"],
+    summary="Upload and incrementally index a PDF",
+    responses={400: {"description": "Invalid filename or empty body."}, 413: {"description": "PDF exceeds 50 MB."}, 422: {"description": "PDF could not be indexed."}},
+)
 async def ingest_document(request: Request) -> IngestResponse:
     """Index a PDF sent as an ``application/pdf`` request body."""
     filename = request.query_params.get("filename") or request.headers.get("x-filename")
@@ -242,14 +272,25 @@ async def ingest_document(request: Request) -> IngestResponse:
     return IngestResponse(document=filename, pages=page_count, chunks=chunk_count)
 
 
-@app.get("/documents", response_model=list[DocumentInfo])
+@app.get(
+    "/documents",
+    response_model=list[DocumentInfo],
+    tags=["Documents"],
+    summary="List indexed documents",
+)
 def list_documents(request: Request) -> list[DocumentInfo]:
     """List papers currently represented in the vector collection."""
     store: QdrantVectorStore = request.app.state.rag_service.store
     return [DocumentInfo(**item) for item in store.list_documents()]
 
 
-@app.delete("/documents/{document_name}", response_model=DeleteDocumentResponse)
+@app.delete(
+    "/documents/{document_name}",
+    response_model=DeleteDocumentResponse,
+    tags=["Documents"],
+    summary="Delete one indexed PDF",
+    responses={400: {"description": "Document name is not a safe PDF filename."}, 404: {"description": "Document is not indexed."}},
+)
 def delete_document(document_name: str, request: Request) -> DeleteDocumentResponse:
     """Delete all indexed chunks for one safe document filename."""
     if Path(document_name).name != document_name or not document_name.lower().endswith(".pdf"):

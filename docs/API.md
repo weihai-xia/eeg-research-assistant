@@ -1,0 +1,127 @@
+# API Reference
+
+The EEG Research Assistant exposes a small HTTP API for grounded question answering and
+incremental PDF management. The service is intended for local demos and private deployments;
+place an authentication proxy in front of it before exposing it to the public internet.
+
+## Base URLs and interactive documentation
+
+With Docker Compose, the API listens on `http://localhost:8000`.
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+- Raw OpenAPI schema: `http://localhost:8000/openapi.json`
+
+Every response includes an `X-Request-ID` header. Send your own request ID for easier log
+correlation, or let the API generate one.
+
+## Endpoints
+
+### `GET /health`
+
+Lightweight liveness check. It does not contact Qdrant or Ollama.
+
+```json
+{"status":"ok","environment":"container","model":"qwen3:4b-instruct"}
+```
+
+### `GET /ready`
+
+Checks that the configured Qdrant collection exists and that the configured Ollama model is
+available. Returns `200` when both dependencies are ready and `503` otherwise.
+
+```json
+{"status":"ready","dependencies":{"qdrant":"ok","ollama":"ok"}}
+```
+
+### `POST /ask`
+
+Retrieve evidence and generate a citation-preserving answer.
+
+Request body:
+
+```json
+{
+  "question": "What is hyperbolic domain alignment?",
+  "limit": 5,
+  "document": "paper.pdf",
+  "retrieval_mode": "auto"
+}
+```
+
+`question` is required (1–2,000 characters). `limit` is optional and ranges from 1 to 10.
+`document` restricts retrieval to one safe PDF filename. `retrieval_mode` accepts:
+
+- `auto`: route ordinary questions and explicit multi-paper questions automatically;
+- `single`: force single-paper retrieval;
+- `multi_hop`: reserve evidence per paper and synthesize a comparison;
+- `multi_summary`: produce source-by-source summaries for three or more papers.
+
+Example response:
+
+```json
+{
+  "answer": "The paper aligns domains ... [Evidence 1].",
+  "sources": [
+    {"document":"paper.pdf","page":4,"chunk_id":"...","score":0.61}
+  ],
+  "insufficient_evidence": false
+}
+```
+
+The `sources` array is produced by the backend. Clients should display these citations rather
+than attempting to infer source metadata from generated text.
+
+### `POST /documents/ingest`
+
+Upload and incrementally index one PDF without restarting the service. Send the PDF as the raw
+request body with `Content-Type: application/pdf` and provide a filename in the query string or
+the `X-Filename` header.
+
+```bash
+curl -X POST 'http://localhost:8000/documents/ingest?filename=new-paper.pdf' \
+  -H 'Content-Type: application/pdf' \
+  --data-binary @new-paper.pdf
+```
+
+Filenames must be simple PDF names (no path separators). The upload limit is 50 MB. Re-uploading
+the same filename updates deterministic chunks instead of creating duplicates.
+
+### `GET /documents`
+
+List indexed papers and their page/chunk counts.
+
+```json
+[{"document":"paper.pdf","pages":8,"chunks":24}]
+```
+
+### `DELETE /documents/{document_name}`
+
+Delete all indexed chunks for one PDF. The name must be a safe `.pdf` filename. Returns `404` if
+the document is not indexed.
+
+## Error responses
+
+- `400`: invalid filename or empty upload body;
+- `413`: PDF exceeds the 50 MB limit;
+- `422`: request validation failure or invalid PDF content;
+- `404`: requested indexed document does not exist;
+- `503`: Ollama is unavailable, or `/ready` reports an unavailable dependency;
+- `500`: unexpected server error. The response includes the request ID.
+
+## Running the service
+
+```bash
+docker compose up -d --build
+docker compose exec ollama ollama pull qwen3:4b-instruct
+uv run python -m scripts.smoke_test_docker
+```
+
+For local development without the API container:
+
+```bash
+uv run uvicorn app.main:app --reload
+```
+
+See `.env.example` for `QDRANT_URL`, `OLLAMA_URL`, retrieval settings, `APP_ENV`, `LOG_LEVEL`,
+and `CORS_ORIGINS`. Do not commit credentials or expose an unauthenticated production endpoint.

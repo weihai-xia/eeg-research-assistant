@@ -183,6 +183,23 @@ def test_health_reports_liveness() -> None:
     }
 
 
+def test_openapi_describes_public_api() -> None:
+    response = get(FakeRAGService(), "/openapi.json")
+
+    assert response.status_code == 200
+    schema = response.json()
+    assert schema["info"]["title"] == "EEG Research Assistant API"
+    assert schema["info"]["version"] == "0.1.0"
+    assert set(schema["paths"]) >= {
+        "/health",
+        "/ready",
+        "/ask",
+        "/documents",
+        "/documents/ingest",
+        "/documents/{document_name}",
+    }
+
+
 class FakeQdrantClient:
     def __init__(self, collection_exists: bool) -> None:
         self.collection_exists_value = collection_exists

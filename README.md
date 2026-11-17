@@ -1,9 +1,9 @@
 # EEG Research Assistant — RAG & Agentic AI
 
-This project includes the Milestone 1 retriever, the Milestone 2 local RAG API, and the Milestone 3
-retrieval-quality work. It extracts PDF text page by page, preserves citations, combines semantic
-and BM25 evidence from Qdrant, and uses a local Ollama model to form an answer without allowing
-the model to invent sources.
+This project includes the Milestone 1 retriever, the Milestone 2 local RAG API, the Milestone 3
+retrieval-quality work, and the Milestone 5 containerized backend. It extracts PDF text page by
+page, preserves citations, combines semantic and BM25 evidence from Qdrant, and uses a local
+Ollama model to form an answer without allowing the model to invent sources.
 
 ## Architecture
 
@@ -73,6 +73,11 @@ multilingual retrieval model.
    ```
 
    If Docker Compose is running, skip this command and use the API already exposed on port 8000.
+
+   Interactive API documentation is available at <http://localhost:8000/docs> (Swagger UI),
+   <http://localhost:8000/redoc> (ReDoc), and <http://localhost:8000/openapi.json> (raw schema).
+   The complete endpoint contract, request examples, error codes, and deployment notes are in
+   [`docs/API.md`](docs/API.md).
 
    Run the Docker smoke test after the containers start:
 
