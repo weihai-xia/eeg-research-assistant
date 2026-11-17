@@ -26,13 +26,15 @@ multilingual retrieval model.
    uv sync --group dev
    ```
 
-2. Start Qdrant and the local Ollama service:
+2. Start the API, Qdrant, and the local Ollama service with Docker Compose:
 
    ```bash
-   docker compose up -d
+   docker compose up -d --build
    ```
 
    Qdrant's dashboard is then available at <http://localhost:6333/dashboard>.
+   The API is available at <http://localhost:8000>; its first startup may download the
+   configured embedding model into the persistent Hugging Face cache volume.
 
 3. Download the RAG answer model once (about 2.5 GB):
 
@@ -63,11 +65,14 @@ multilingual retrieval model.
    uv run python -m scripts.search "What is hyperbolic domain alignment?"
    ```
 
-7. Start the RAG API. The embedding model is loaded once at startup rather than once per question:
+7. For local Python development, start the RAG API directly. The embedding model is loaded once
+   at startup rather than once per question:
 
    ```bash
    uv run uvicorn app.main:app --reload
    ```
+
+   If Docker Compose is running, skip this command and use the API already exposed on port 8000.
 
    The API exposes `GET /health` as a lightweight liveness check and `GET /ready` as a
    dependency readiness check. `/ready` returns HTTP 503 until the configured Qdrant collection

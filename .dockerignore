@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.env
+data/papers
+data/qdrant
+data/eval
+*.ipynb
+*.pdf
