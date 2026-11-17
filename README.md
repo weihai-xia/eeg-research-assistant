@@ -69,6 +69,12 @@ multilingual retrieval model.
    uv run uvicorn app.main:app --reload
    ```
 
+   The API exposes `GET /health` as a lightweight liveness check and `GET /ready` as a
+   dependency readiness check. `/ready` returns HTTP 503 until the configured Qdrant collection
+   and Ollama model are available. Application logs are emitted as JSON and include a request ID,
+   route, status code, and request duration. Set `APP_ENV`, `LOG_LEVEL`, and `CORS_ORIGINS` in the
+   environment when running outside local development.
+
    Ask a question in another terminal:
 
    ```bash

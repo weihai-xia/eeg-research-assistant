@@ -6,6 +6,9 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
+    app_env: str = os.getenv("APP_ENV", "development")
+    log_level: str = os.getenv("LOG_LEVEL", "INFO").upper()
+    cors_origins_raw: str = os.getenv("CORS_ORIGINS", "")
     qdrant_url: str = os.getenv("QDRANT_URL", "http://localhost:6333")
     collection_name: str = os.getenv("QDRANT_COLLECTION", "eeg_papers")
     embedding_model: str = os.getenv(
@@ -25,7 +28,16 @@ class Settings:
     min_retrieval_score: float = float(os.getenv("MIN_RETRIEVAL_SCORE", "0.40"))
     lexical_weight: float = float(os.getenv("LEXICAL_WEIGHT", "0.50"))
 
+    @property
+    def cors_origins(self) -> tuple[str, ...]:
+        """Return configured browser origins without accepting blank entries."""
+        return tuple(origin.strip() for origin in self.cors_origins_raw.split(",") if origin.strip())
+
     def __post_init__(self) -> None:
+        if not self.app_env.strip():
+            raise ValueError("APP_ENV must not be empty")
+        if self.log_level not in {"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"}:
+            raise ValueError("LOG_LEVEL must be CRITICAL, ERROR, WARNING, INFO, or DEBUG")
         if self.chunk_size < 1:
             raise ValueError("CHUNK_SIZE must be positive")
         if not 0 <= self.chunk_overlap < self.chunk_size:

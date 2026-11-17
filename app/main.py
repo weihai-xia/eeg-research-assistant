@@ -1,20 +1,28 @@
 """FastAPI application for citation-preserving EEG paper question answering."""
 
+import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Annotated, Literal
+from uuid import uuid4
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import Settings
 from app.embeddings import LocalEmbedder
 from app.ingestion import index_pdf
+from app.logging_config import configure_logging
 from app.ollama_provider import OllamaProvider
 from app.rag import RAGService
 from app.vector_store import QdrantVectorStore
+
+logger = logging.getLogger("eeg_research_assistant.api")
 
 
 class AskRequest(BaseModel):
@@ -57,6 +65,7 @@ class DeleteDocumentResponse(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = Settings()
+    configure_logging(settings.log_level)
     app.state.settings = settings
     app.state.rag_service = RAGService(
         embedder=LocalEmbedder(settings.embedding_model),
@@ -75,10 +84,95 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="EEG Research Assistant", lifespan=lifespan)
 
 
+if Settings().cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(Settings().cors_origins),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Filename", "X-Request-ID"],
+    )
+
+
+@app.middleware("http")
+async def request_logging(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or str(uuid4())
+    request.state.request_id = request_id
+    started = time.perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
+        return response
+    finally:
+        logger.info(
+            "http_request",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": status_code,
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+            },
+        )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception(request: Request, exception: Exception) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", "unknown")
+    logger.exception(
+        "unhandled_exception",
+        extra={"request_id": request_id, "error_type": type(exception).__name__},
+    )
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "request_id": request_id},
+    )
+
+
 @app.get("/health")
-def health(request: Request) -> dict[str, str]:
+async def health(request: Request) -> dict[str, str]:
     settings: Settings = request.app.state.settings
-    return {"status": "ok", "model": settings.ollama_model}
+    return {"status": "ok", "environment": settings.app_env, "model": settings.ollama_model}
+
+
+@app.get("/ready")
+async def ready(request: Request) -> JSONResponse:
+    """Check that the vector store and configured Ollama model are reachable."""
+    settings: Settings = request.app.state.settings
+    service: RAGService = request.app.state.rag_service
+    dependencies: dict[str, str] = {}
+    try:
+        collection_ready = service.store.client.collection_exists(settings.collection_name)
+        dependencies["qdrant"] = "ok" if collection_ready else "collection_missing"
+    except Exception as exception:  # noqa: BLE001 - readiness must not crash
+        dependencies["qdrant"] = "unavailable"
+        logger.warning(
+            "dependency_check_failed",
+            extra={"error_type": type(exception).__name__},
+        )
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            response = await client.get(f"{settings.ollama_url.rstrip('/')}/api/tags")
+        response.raise_for_status()
+        models = response.json().get("models", [])
+        model_ready = any(str(model.get("name")) == settings.ollama_model for model in models)
+        dependencies["ollama"] = "ok" if model_ready else "model_missing"
+    except Exception as exception:  # noqa: BLE001 - readiness must not crash
+        dependencies["ollama"] = "unavailable"
+        logger.warning(
+            "dependency_check_failed",
+            extra={"error_type": type(exception).__name__},
+        )
+    ready_status = all(value == "ok" for value in dependencies.values())
+    return JSONResponse(
+        status_code=200 if ready_status else 503,
+        content={
+            "status": "ready" if ready_status else "not_ready",
+            "dependencies": dependencies,
+        },
+    )
 
 
 @app.post("/ask", response_model=AskResponse)

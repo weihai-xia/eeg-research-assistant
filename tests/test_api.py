@@ -1,13 +1,19 @@
 import asyncio
+import json
 
 import httpx
+import pytest
+from starlette.requests import Request
 
-from app.main import app
+from app.main import app, ready
 from app.models import RAGAnswer, SearchResult
 
 
 class FakeSettings:
+    app_env = "test"
     ollama_model = "qwen3:4b-instruct"
+    ollama_url = "http://ollama.test"
+    collection_name = "eeg_papers"
     retrieval_limit = 5
 
 
@@ -54,6 +60,40 @@ def post(service: FakeRAGService, path: str, **kwargs: object) -> httpx.Response
     return asyncio.run(send())
 
 
+def get(service: FakeRAGService, path: str, **kwargs: object) -> httpx.Response:
+    client_for(service)
+
+    async def send() -> httpx.Response:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            return await client.get(path, **kwargs)
+
+    return asyncio.run(send())
+
+
+def call_ready(service: FakeRAGService) -> httpx.Response:
+    client_for(service)
+    request = Request(
+        {
+            "type": "http",
+            "method": "GET",
+            "path": "/ready",
+            "headers": [],
+            "query_string": b"",
+            "scheme": "http",
+            "server": ("test", 80),
+            "client": ("test", 1234),
+            "app": app,
+        }
+    )
+    return asyncio.run(ready(request))
+
+
+def response_json(response: object) -> dict[str, object]:
+    assert hasattr(response, "body")
+    return json.loads(response.body)
+
+
 def test_ask_returns_answer_and_backend_sources() -> None:
     service = FakeRAGService(
         answer=RAGAnswer(
@@ -66,6 +106,7 @@ def test_ask_returns_answer_and_backend_sources() -> None:
     response = post(service, "/ask", json={"question": "How are EEG domains aligned?", "limit": 3})
 
     assert response.status_code == 200
+    assert response.headers["x-request-id"]
     assert response.json() == {
         "answer": "The method aligns EEG domains [Evidence 1].",
         "sources": [
@@ -129,3 +170,87 @@ def test_ask_preserves_insufficient_evidence_flag() -> None:
 
     assert response.status_code == 200
     assert response.json()["insufficient_evidence"] is True
+
+
+def test_health_reports_liveness() -> None:
+    response = get(FakeRAGService(), "/health")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ok",
+        "environment": "test",
+        "model": "qwen3:4b-instruct",
+    }
+
+
+class FakeQdrantClient:
+    def __init__(self, collection_exists: bool) -> None:
+        self.collection_exists_value = collection_exists
+
+    def collection_exists(self, collection_name: str) -> bool:
+        assert collection_name == "eeg_papers"
+        return self.collection_exists_value
+
+
+def test_ready_reports_missing_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
+    service = FakeRAGService()
+    service.store = type("Store", (), {"client": FakeQdrantClient(False)})()
+
+    class MissingModelResponse:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, list[object]]:
+            return {"models": []}
+
+    class MissingModelClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args: object) -> None:
+            return None
+
+        async def get(self, url: str) -> MissingModelResponse:
+            assert url.endswith("/api/tags")
+            return MissingModelResponse()
+
+    monkeypatch.setattr("app.main.httpx.AsyncClient", lambda **kwargs: MissingModelClient())
+    response = call_ready(service)
+
+    assert response.status_code == 503
+    assert response_json(response) == {
+        "status": "not_ready",
+        "dependencies": {"qdrant": "collection_missing", "ollama": "model_missing"},
+    }
+
+
+def test_ready_reports_all_dependencies_healthy(monkeypatch: pytest.MonkeyPatch) -> None:
+    service = FakeRAGService()
+    service.store = type("Store", (), {"client": FakeQdrantClient(True)})()
+
+    class HealthyModelResponse:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, list[dict[str, str]]]:
+            return {"models": [{"name": "qwen3:4b-instruct"}]}
+
+    class HealthyModelClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args: object) -> None:
+            return None
+
+        async def get(self, url: str) -> HealthyModelResponse:
+            assert url.endswith("/api/tags")
+            return HealthyModelResponse()
+
+    monkeypatch.setattr("app.main.httpx.AsyncClient", lambda **kwargs: HealthyModelClient())
+    response = call_ready(service)
+
+    assert response.status_code == 200
+    assert response_json(response) == {
+        "status": "ready",
+        "dependencies": {"qdrant": "ok", "ollama": "ok"},
+    }
