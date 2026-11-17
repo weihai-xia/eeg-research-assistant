@@ -42,6 +42,10 @@ multilingual retrieval model.
    docker compose exec ollama ollama pull qwen3:4b-instruct
    ```
 
+   For a deployment host, copy `.env.production.example` to `.env` before starting the stack.
+   The production template keeps the API, Qdrant, and Ollama ports on loopback by default. Use a
+   TLS reverse proxy and authentication before changing `API_BIND` to a public interface.
+
 4. Copy one or more research PDFs to `data/papers/`.
 
 5. Index a PDF:
@@ -148,6 +152,9 @@ multilingual retrieval model.
 
    `GET /documents` reports chunk/page counts. `DELETE /documents/{name}` removes every chunk
    belonging to that PDF and returns `404` when it is not indexed.
+
+   Deployment notes, environment variables, persistent-volume behavior, and the production
+   checklist are documented in [`docs/API.md`](docs/API.md).
 
 8. Evaluate retrieval on the checked-in EEG question set:
 

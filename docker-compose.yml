@@ -5,7 +5,8 @@ services:
       dockerfile: Dockerfile
     init: true
     ports:
-      - "8000:8000"
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-8000}:8000"
+    restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-container}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
@@ -40,15 +41,17 @@ services:
   qdrant:
     image: qdrant/qdrant:v1.20.0
     ports:
-      - "6333:6333"
-      - "6334:6334"
+      - "${QDRANT_BIND:-127.0.0.1}:${QDRANT_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-127.0.0.1}:${QDRANT_GRPC_BIND_PORT:-6334}:6334"
+    restart: unless-stopped
     volumes:
       - ./data/qdrant:/qdrant/storage
 
   ollama:
     image: ollama/ollama:0.40.13
     ports:
-      - "127.0.0.1:11434:11434"
+      - "${OLLAMA_BIND:-127.0.0.1}:${OLLAMA_PORT:-11434}:11434"
+    restart: unless-stopped
     volumes:
       - ollama_models:/root/.ollama
 

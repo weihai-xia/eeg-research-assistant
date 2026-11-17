@@ -124,4 +124,21 @@ uv run uvicorn app.main:app --reload
 ```
 
 See `.env.example` for `QDRANT_URL`, `OLLAMA_URL`, retrieval settings, `APP_ENV`, `LOG_LEVEL`,
-and `CORS_ORIGINS`. Do not commit credentials or expose an unauthenticated production endpoint.
+and `CORS_ORIGINS`. For a deployment host, copy `.env.production.example` to `.env` and review
+the bind addresses before starting. Do not commit credentials or expose an unauthenticated
+production endpoint.
+
+## Deployment checklist
+
+1. Install Docker Engine and the Compose plugin on the host.
+2. Copy `.env.production.example` to `.env`; set `CORS_ORIGINS` only to trusted frontend origins.
+3. Start the stack with `docker compose up -d --build`.
+4. Pull the configured Ollama model and index the required PDFs.
+5. Wait for `GET /ready` to return `200`, then run the smoke test.
+6. Put TLS, authentication, request-size limits, and rate limiting in a reverse proxy before
+   allowing internet access.
+
+The Compose services use persistent volumes for Ollama model weights and Qdrant storage. Back up
+`data/qdrant` and the `ollama_models` volume before host migration or upgrades. `restart:
+unless-stopped` brings services back after a daemon or host restart, but it does not replace
+monitoring or backups.
