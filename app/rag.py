@@ -347,6 +347,12 @@ class RAGService:
     ) -> RAGAnswer:
         decision = route_query(question, forced_mode=retrieval_mode)
         self.last_route = decision
+        if decision.mode == "single" and document_name is None:
+            catalog = getattr(self.store, "list_documents", list)()
+            names = [str(item["document"]) for item in catalog if "document" in item]
+            resolved = resolve_requested_papers(question, names)
+            if len(resolved) == 1:
+                document_name = resolved[0].document_name
         if decision.mode == "probe" and document_name is None:
             probe_sources = search(
                 question,

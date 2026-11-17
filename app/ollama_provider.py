@@ -37,7 +37,11 @@ Source: <document name>
 - Evidence is insufficient for the requested aspect.
 
 Never discuss, compare, or attribute claims to another paper or method in this
-source-specific note, even if the question names several papers."""
+source-specific note, even if the question names several papers. A comparison
+question is not itself a reason to refuse: extract this document's directly
+supported mechanism for the relevant aspect. For example, when the evidence
+mentions hyperbolic, hierarchical, regional, attention, or multimodal modeling,
+state that document-specific mechanism with its Evidence label."""
         user_prompt = (
             f"Document: {document}\nQuestion: {question}\n\n"
             f"Evidence from this document only:\n{context}"
@@ -91,6 +95,11 @@ Keep the requested answer structure and return only the corrected answer."""
                 "model": self.model,
                 "stream": False,
                 "keep_alive": "10m",
+                # Qwen3 otherwise spends substantial CPU time on hidden
+                # chain-of-thought before producing a short, evidence-bound
+                # extraction. The RAG pipeline already decomposes the task
+                # and validates citations, so direct answering is preferable.
+                "think": False,
                 "options": {"temperature": 0},
                 "messages": [
                     {"role": "system", "content": system_prompt},

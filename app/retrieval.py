@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 
 from app.embeddings import LocalEmbedder
 from app.models import SearchResult
-from app.paper_registry import resolve_requested_papers
+from app.paper_registry import focused_query, resolve_requested_papers
 from app.vector_store import QdrantVectorStore
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
@@ -176,9 +176,7 @@ def search_multi_hop(
         candidates: list[SearchResult] = []
         reserved: list[SearchResult] = []
         for paper in requested_papers[:6]:
-            document_query = (
-                f"{paper.key} core method architecture mechanism contribution {query}"
-            )
+            document_query = focused_query(paper.key, query)
             paper_candidates = search(
                 document_query,
                 embedder=embedder,

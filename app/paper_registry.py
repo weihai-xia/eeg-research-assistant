@@ -13,6 +13,7 @@ class PaperSpec:
     key: str
     aliases: tuple[str, ...]
     filename_patterns: tuple[str, ...]
+    retrieval_terms: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -22,15 +23,15 @@ class ResolvedPaper:
 
 
 PAPER_REGISTRY: tuple[PaperSpec, ...] = (
-    PaperSpec("heegnet", ("heegnet",), ("heegnet",)),
-    PaperSpec("latte", ("latte",), ("latte-hyperbolic",)),
-    PaperSpec("hybra", ("hybra",), ("hybra-eeg",)),
-    PaperSpec("moce", ("eeg-moce", "moce"), ("eeg-based-multimodal-learning-via-hyperbolic-mixture",)),
+    PaperSpec("heegnet", ("heegnet",), ("heegnet",), ("hyperbolic", "hierarchical", "domain alignment", "moment alignment")),
+    PaperSpec("latte", ("latte",), ("latte-hyperbolic",), ("Lorentz attention", "hyperbolic", "temporal", "baseline task")),
+    PaperSpec("hybra", ("hybra",), ("hybra-eeg",), ("global local", "brain region", "channel region matching", "hyperbolic")),
+    PaperSpec("moce", ("eeg-moce", "moce"), ("eeg-based-multimodal-learning-via-hyperbolic-mixture",), ("multimodal", "modality-specific", "learnable curvature", "fusion")),
     PaperSpec("stgate", ("stgate",), ("stgate-spatial-temporal",)),
-    PaperSpec("conformer", ("eegconformer", "eeg conformer", "conformer"), ("eeg_conformer_", "eeg-conformer-")),
+    PaperSpec("conformer", ("eegconformer", "eeg conformer", "conformer"), ("eeg_conformer_", "eeg-conformer-"), ("self-attention", "convolution", "local global", "temporal")),
     PaperSpec("spdim", ("spdim",), ("spdim-source-free",)),
     PaperSpec("sahgnn", ("sa-hgnn", "sahgnn"), ("sa-hgnn",)),
-    PaperSpec("hcfsln", ("hcfsln",), ("hcfsln",)),
+    PaperSpec("hcfsln", ("hcfsln",), ("hcfsln",), ("adaptive hyperbolic few-shot", "multimodal", "anxiety detection")),
     PaperSpec("foundation", ("eeg foundation model", "foundation model"), ("test-time-adaptation-for-eeg-foundation",)),
     PaperSpec("riemannian", ("riemannian geometry", "riemannian"), ("riemannian-geometry-based-eeg-approaches",)),
     PaperSpec("eisatc", ("eisatc",), ("eisatc-",)),
@@ -71,3 +72,10 @@ def resolve_requested_papers(question: str, document_names: list[str]) -> list[R
         if selected is not None:
             resolved.append(ResolvedPaper(key=key, document_name=selected))
     return resolved
+
+
+def focused_query(key: str, question: str) -> str:
+    """Add paper-specific method vocabulary to a document-local query."""
+    spec = next(item for item in PAPER_REGISTRY if item.key == key)
+    terms = " ".join(spec.retrieval_terms)
+    return f"{key} {terms} core method architecture mechanism contribution {question}"
