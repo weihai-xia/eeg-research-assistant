@@ -14,10 +14,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from app.agent_tools import ResearchTools
 from app.config import Settings
 from app.embeddings import LocalEmbedder
 from app.ingestion import index_pdf
 from app.logging_config import configure_logging
+from app.metadata import load_default_metadata
 from app.ollama_provider import OllamaProvider
 from app.rag import RAGService
 from app.vector_store import QdrantVectorStore
@@ -80,6 +82,14 @@ async def lifespan(app: FastAPI):
         ),
         min_retrieval_score=settings.min_retrieval_score,
         lexical_weight=settings.lexical_weight,
+    )
+    app.state.metadata_store = load_default_metadata()
+    app.state.agent_tools = ResearchTools(
+        embedder=app.state.rag_service.embedder,
+        store=app.state.rag_service.store,
+        lexical_weight=settings.lexical_weight,
+        default_limit=settings.retrieval_limit,
+        metadata_store=app.state.metadata_store,
     )
     yield
 

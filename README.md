@@ -168,6 +168,11 @@ These tools do not call Ollama or mutate Qdrant, so they can be tested independe
 LangGraph agent is introduced. Their JSON contract and wiring example are documented in
 [`docs/AGENT_TOOLS.md`](docs/AGENT_TOOLS.md).
 
+Paper-level metadata is available through [`app/metadata.py`](app/metadata.py). It loads the
+catalog, deduplicates PDF filenames, and exposes title/year/DOI plus deterministic topic, task,
+dataset, and method facets. See [`docs/PAPER_METADATA.md`](docs/PAPER_METADATA.md). Metadata
+filters can narrow the candidate papers before chunk retrieval.
+
 8. Evaluate retrieval on the checked-in EEG question set:
 
    ```bash

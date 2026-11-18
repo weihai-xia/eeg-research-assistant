@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.embeddings import LocalEmbedder
+from app.metadata import PaperMetadataStore
 from app.models import SearchResult
 from app.retrieval import SearchTimings, search_with_timings
 from app.vector_store import QdrantVectorStore
@@ -43,6 +44,7 @@ class ResearchTools:
     store: QdrantVectorStore
     lexical_weight: float = 0.5
     default_limit: int = 10
+    metadata_store: PaperMetadataStore | None = None
 
     def retrieve_evidence(
         self,
@@ -80,12 +82,33 @@ class ResearchTools:
         *,
         limit: int | None = None,
         document_name: str | None = None,
+        category: str | None = None,
+        year: int | None = None,
+        topic: str | None = None,
+        task: str | None = None,
+        method: str | None = None,
     ) -> list[dict[str, Any]]:
         """Search indexed papers and return compact ranked citations."""
+        document_names = None
+        if self.metadata_store is not None and any((category, year, topic, task, method)):
+            document_names = [
+                item.document
+                for item in self.metadata_store.search(
+                    category=category,
+                    year=year,
+                    topic=topic,
+                    task=task,
+                    method=method,
+                    limit=10_000,
+                )
+            ]
+            if not document_names:
+                return []
         bundle = self.retrieve_evidence(
             query,
             limit=limit,
             document_name=document_name,
+            document_names=document_names,
         )
         return [
             {
@@ -94,6 +117,40 @@ class ResearchTools:
                 if key != "text"
             }
             for item in bundle["evidence"]
+        ]
+
+    def get_paper_metadata(self, document: str) -> dict[str, Any] | None:
+        """Return structured metadata for one indexed PDF."""
+        if self.metadata_store is None:
+            raise RuntimeError("metadata_store is not configured")
+        record = self.metadata_store.get(document)
+        return record.to_dict() if record is not None else None
+
+    def search_paper_metadata(
+        self,
+        query: str = "",
+        *,
+        category: str | None = None,
+        year: int | None = None,
+        topic: str | None = None,
+        task: str | None = None,
+        method: str | None = None,
+        limit: int = 20,
+    ) -> list[dict[str, Any]]:
+        """Search the structured paper catalog before reading PDF chunks."""
+        if self.metadata_store is None:
+            raise RuntimeError("metadata_store is not configured")
+        return [
+            record.to_dict()
+            for record in self.metadata_store.search(
+                query,
+                category=category,
+                year=year,
+                topic=topic,
+                task=task,
+                method=method,
+                limit=limit,
+            )
         ]
 
     def compare_papers(
@@ -157,9 +214,10 @@ def search_papers(
     limit: int = 10,
     document_name: str | None = None,
     lexical_weight: float = 0.5,
+    metadata_store: PaperMetadataStore | None = None,
 ) -> list[dict[str, Any]]:
     """Functional wrapper for agent tool registries."""
-    return ResearchTools(embedder, store, lexical_weight, limit).search_papers(
+    return ResearchTools(embedder, store, lexical_weight, limit, metadata_store).search_papers(
         query,
         limit=limit,
         document_name=document_name,
