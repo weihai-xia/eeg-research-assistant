@@ -1,0 +1,73 @@
+# Agent Tool Contract
+
+Milestone 6 starts with deterministic evidence tools before adding an LLM-driven
+workflow. The implementation is in `app/agent_tools.py` and is deliberately
+independent of Ollama or LangGraph.
+
+## Tools
+
+### `search_papers(query, ...)`
+
+Returns compact ranked citations for a normal search. The result includes the
+document, page, chunk ID, and score, but omits chunk text so it is suitable for
+a lightweight routing step.
+
+### `retrieve_evidence(query, ...)`
+
+Returns the ranked evidence text plus retrieval timings. This is the tool an
+answering node should use when it needs source content:
+
+```json
+{
+  "query": "What is domain alignment?",
+  "limit": 5,
+  "evidence": [
+    {
+      "document": "paper.pdf",
+      "page": 4,
+      "chunk_id": "...",
+      "score": 0.61,
+      "text": "..."
+    }
+  ],
+  "timings": {
+    "embedding_ms": 12.4,
+    "vector_ms": 8.1,
+    "bm25_ms": 31.2,
+    "rerank_ms": 0.4,
+    "total_ms": 52.1
+  }
+}
+```
+
+### `compare_papers(question, paper_names, ...)`
+
+Retrieves a fixed evidence quota independently for every requested paper. It
+does not generate a comparison. A later workflow node can compare the returned
+per-paper blocks while preserving coverage and citations.
+
+Missing or unindexed paper names are returned in `missing_documents`; they are
+never silently replaced with evidence from another paper.
+
+## Design rules
+
+- Tools return JSON-compatible dictionaries and lists.
+- Tools do not call Ollama or mutate the vector store.
+- Every multi-paper request has an explicit per-paper quota.
+- Invalid empty queries and invalid comparison sizes fail early with `ValueError`.
+- The existing `/ask` endpoint remains unchanged; these tools are an additive
+  foundation for a later LangGraph workflow.
+
+## Example wiring
+
+```python
+from app.agent_tools import ResearchTools
+
+tools = ResearchTools(embedder=embedder, store=store, lexical_weight=0.5)
+evidence = tools.retrieve_evidence("What is HHSW?")
+comparison = tools.compare_papers(
+    "Compare domain alignment strategies",
+    ["heegnet.pdf", "latte.pdf"],
+    limit_per_paper=3,
+)
+```

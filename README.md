@@ -156,6 +156,18 @@ multilingual retrieval model.
    Deployment notes, environment variables, persistent-volume behavior, and the production
    checklist are documented in [`docs/API.md`](docs/API.md).
 
+## Agent tool foundation
+
+Milestone 6 begins with deterministic tools in [`app/agent_tools.py`](app/agent_tools.py):
+
+- `search_papers`: compact ranked citations for routing;
+- `retrieve_evidence`: evidence text plus retrieval timings;
+- `compare_papers`: fixed evidence quota per requested paper.
+
+These tools do not call Ollama or mutate Qdrant, so they can be tested independently before a
+LangGraph agent is introduced. Their JSON contract and wiring example are documented in
+[`docs/AGENT_TOOLS.md`](docs/AGENT_TOOLS.md).
+
 8. Evaluate retrieval on the checked-in EEG question set:
 
    ```bash
