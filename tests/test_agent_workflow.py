@@ -1,4 +1,4 @@
-from app.agent_workflow import ConstrainedAgentWorkflow
+from app.agent_workflow import AgentAnswerWorkflow, ConstrainedAgentWorkflow
 from app.metadata import PaperMetadataStore, metadata_from_row
 
 
@@ -23,7 +23,7 @@ class FakeTools:
                     "page": 2,
                     "chunk_id": "chunk-1",
                     "score": 0.8,
-                    "text": "Evidence",
+                            "text": "HEEGNet uses domain alignment.",
                 }
             ],
             "timings": {"total_ms": 1.0},
@@ -31,10 +31,47 @@ class FakeTools:
 
     def compare_papers(self, question: str, names: list[str], **kwargs: object) -> dict[str, object]:
         self.calls.append(("compare", names))
-        return {"question": question, "papers": [{"document": name} for name in names]}
+        return {
+            "question": question,
+            "papers": [
+                {
+                    "document": name,
+                    "evidence": [
+                        {
+                            "document": name,
+                            "page": 1,
+                            "chunk_id": f"{name}-chunk",
+                            "score": 0.8,
+                            "text": f"{name} uses domain alignment.",
+                        }
+                    ],
+                }
+                for name in names
+            ],
+            "missing_documents": [],
+        }
 
 
-def workflow() -> ConstrainedAgentWorkflow:
+class FakeProvider:
+    def __init__(self, draft: str) -> None:
+        self.draft = draft
+        self.repair_calls = 0
+
+    def answer(self, *, question: str, context: str) -> str:
+        return self.draft
+
+    def answer_source(self, *, question: str, document: str, context: str) -> str:
+        return f"Source: {document}\n- {document} uses domain alignment [Evidence 1]."
+
+    def synthesize_multi_hop(self, *, question: str, source_notes: str) -> str:
+        return "Sources:\n- Papers use domain alignment [Evidence 1] [Evidence 2]."
+
+    def repair_answer(self, *, question: str, context: str, draft: str, failures: list[str]) -> str:
+        self.repair_calls += 1
+        return "HEEGNet uses domain alignment [Evidence 1]."
+
+
+def make_workflow() -> ConstrainedAgentWorkflow:
     metadata = PaperMetadataStore(
         [
             metadata_from_row({"title": "HEEGNet", "file": "heegnet.pdf"}),
@@ -45,7 +82,7 @@ def workflow() -> ConstrainedAgentWorkflow:
 
 
 def test_single_question_uses_metadata_then_evidence() -> None:
-    run = workflow().run("What is domain alignment?", retrieval_mode="single")
+    run = make_workflow().run("What is domain alignment?", retrieval_mode="single")
 
     assert run["route"]["mode"] == "single"
     assert run["comparison"] is None
@@ -58,12 +95,12 @@ def test_single_question_uses_metadata_then_evidence() -> None:
 
 
 def test_two_named_papers_use_fixed_quota_comparison() -> None:
-    run = workflow().run("Compare HEEGNet and LATTE", limit=6)
+    run = make_workflow().run("Compare HEEGNet and LATTE", limit=6)
 
     assert run["route"]["mode"] == "multi_hop"
-    assert run["comparison"]["papers"] == [
-        {"document": "heegnet.pdf"},
-        {"document": "latte-hyperbolic.pdf"},
+    assert [paper["document"] for paper in run["comparison"]["papers"]] == [
+        "heegnet.pdf",
+        "latte-hyperbolic.pdf",
     ]
     assert run["evidence"] is None
     assert run["steps"] == ["compare_papers: fixed per-paper quota", "route complete"]
@@ -71,8 +108,44 @@ def test_two_named_papers_use_fixed_quota_comparison() -> None:
 
 def test_empty_question_is_rejected() -> None:
     try:
-        workflow().run("  ")
+        make_workflow().run("  ")
     except ValueError as error:
         assert "question" in str(error)
     else:
         raise AssertionError("empty question should fail")
+
+
+def test_answer_workflow_generates_and_validates_single_answer() -> None:
+    bounded_workflow = make_workflow()
+    answer_workflow = AgentAnswerWorkflow(
+        bounded_workflow,
+        FakeProvider("HEEGNet uses domain alignment [Evidence 1]."),
+        min_retrieval_score=0.4,
+    )
+
+    result = answer_workflow.answer("What is domain alignment?", retrieval_mode="single")
+
+    assert result["insufficient_evidence"] is False
+    assert result["repair_attempted"] is False
+    assert result["sources"][0]["document"] == "heegnet.pdf"
+
+
+def test_answer_workflow_repairs_an_uncited_draft_once() -> None:
+    provider = FakeProvider("The paper uses a decoder without a citation.")
+    answer_workflow = AgentAnswerWorkflow(make_workflow(), provider, min_retrieval_score=0.4)
+
+    result = answer_workflow.answer("What is domain alignment?", retrieval_mode="single")
+
+    assert result["insufficient_evidence"] is False
+    assert result["repair_attempted"] is True
+    assert provider.repair_calls == 1
+
+
+def test_answer_workflow_uses_per_paper_evidence_for_comparison() -> None:
+    answer_workflow = AgentAnswerWorkflow(make_workflow(), FakeProvider("unused"), min_retrieval_score=0.4)
+
+    result = answer_workflow.answer("Compare HEEGNet and LATTE", limit=6)
+
+    assert result["route"]["mode"] == "multi_hop"
+    assert len(result["sources"]) == 2
+    assert result["insufficient_evidence"] is False

@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.agent_tools import ResearchTools
-from app.agent_workflow import build_workflow
+from app.agent_workflow import AgentAnswerWorkflow, build_workflow
 from app.config import Settings
 from app.embeddings import LocalEmbedder
 from app.ingestion import index_pdf
@@ -107,6 +107,11 @@ async def lifespan(app: FastAPI):
     app.state.agent_workflow = build_workflow(
         tools=app.state.agent_tools,
         metadata=app.state.metadata_store,
+    )
+    app.state.agent_answer_workflow = AgentAnswerWorkflow(
+        app.state.agent_workflow,
+        app.state.rag_service.provider,
+        min_retrieval_score=settings.min_retrieval_score,
     )
     yield
 
@@ -271,6 +276,26 @@ async def agent_plan(payload: AgentPlanRequest, request: Request) -> dict[str, o
         document_name=payload.document,
         retrieval_mode=payload.retrieval_mode,
     )
+
+
+@app.post(
+    "/agent/answer",
+    tags=["Agent"],
+    summary="Generate a grounded answer through the bounded agent workflow",
+    responses={503: {"description": "Ollama is unavailable."}},
+)
+async def agent_answer(payload: AgentPlanRequest, request: Request) -> dict[str, object]:
+    """Run the bounded workflow and one citation-validated LLM generation step."""
+    workflow = request.app.state.agent_answer_workflow
+    try:
+        return workflow.answer(
+            payload.question,
+            limit=payload.limit,
+            document_name=payload.document,
+            retrieval_mode=payload.retrieval_mode,
+        )
+    except httpx.HTTPError as error:
+        raise HTTPException(status_code=503, detail="Ollama is unavailable") from error
 
 
 @app.post(

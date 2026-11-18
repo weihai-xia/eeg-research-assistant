@@ -115,6 +115,22 @@ curl -X POST http://localhost:8000/agent/plan \
 This endpoint is intended for debugging and demos. It is not an answer endpoint;
 `POST /ask` remains the endpoint that performs grounded answer generation.
 
+### `POST /agent/answer`
+
+Run the bounded workflow and generate a citation-validated answer. The response
+includes the selected route, tool steps, backend-owned sources, and whether the
+single repair retry was used.
+
+```bash
+curl -X POST http://localhost:8000/agent/answer \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What is hyperbolic domain alignment?"}'
+```
+
+The endpoint shares the same Evidence support checks as `/ask`: out-of-range,
+uncited, or lexically unsupported claims are repaired once and then withheld if
+still invalid.
+
 ## Error responses
 
 - `400`: invalid filename or empty upload body;

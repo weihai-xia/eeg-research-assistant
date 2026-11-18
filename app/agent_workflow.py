@@ -5,8 +5,21 @@ from typing import Any
 
 from app.agent_tools import ResearchTools
 from app.metadata import PaperMetadataStore
+from app.models import RAGAnswer, SearchResult
 from app.paper_registry import resolve_requested_papers
 from app.query_router import RouteDecision, likely_multi_source, route_query
+from app.rag import (
+    _citation_failures,
+    _multi_hop_source_failures,
+    _remap_local_evidence_labels,
+    _repair_answer_once,
+    _source_answer,
+    _synthesize_multi_hop_answer,
+    answer_declines,
+    format_evidence,
+    format_grouped_evidence,
+    validate_answer_citations,
+)
 
 
 @dataclass
@@ -118,3 +131,163 @@ class ConstrainedAgentWorkflow:
 def build_workflow(*, tools: ResearchTools, metadata: PaperMetadataStore) -> ConstrainedAgentWorkflow:
     """Create the default bounded workflow for API or CLI integrations."""
     return ConstrainedAgentWorkflow(tools, metadata)
+
+
+class AgentAnswerWorkflow:
+    """Generate one grounded answer from a bounded workflow trace."""
+
+    def __init__(
+        self,
+        workflow: ConstrainedAgentWorkflow,
+        provider: Any,
+        *,
+        min_retrieval_score: float = 0.40,
+    ) -> None:
+        self.workflow = workflow
+        self.provider = provider
+        self.min_retrieval_score = min_retrieval_score
+
+    @staticmethod
+    def _sources_from_trace(trace: dict[str, Any]) -> list[SearchResult]:
+        evidence: list[dict[str, Any]] = []
+        if trace.get("evidence"):
+            evidence.extend(trace["evidence"].get("evidence", []))
+        if trace.get("comparison"):
+            for paper in trace["comparison"].get("papers", []):
+                evidence.extend(paper.get("evidence", []))
+        return [
+            SearchResult(
+                chunk_id=str(item["chunk_id"]),
+                document_name=str(item["document"]),
+                page_number=int(item["page"]),
+                score=float(item["score"]),
+                text=str(item["text"]),
+            )
+            for item in evidence
+        ]
+
+    def _generate_multi(self, question: str, sources: list[SearchResult], *, summary_only: bool) -> str:
+        grouped: dict[str, list[SearchResult]] = {}
+        for source in sources:
+            grouped.setdefault(source.document_name, []).append(source)
+        notes: list[str] = []
+        index_by_document: dict[str, list[int]] = {}
+        for index, source in enumerate(sources, start=1):
+            index_by_document.setdefault(source.document_name, []).append(index)
+        for document, document_sources in grouped.items():
+            local_answer = _source_answer(
+                self.provider,
+                question=question,
+                document=document,
+                sources=document_sources,
+            )
+            if answer_declines(local_answer) or not validate_answer_citations(local_answer, document_sources):
+                notes.append(f"Source: {document}\n- Evidence is insufficient for the requested aspect.")
+                continue
+            notes.append(_remap_local_evidence_labels(local_answer, index_by_document[document]))
+        source_notes = "\n\n".join(notes)
+        if summary_only:
+            return f"Sources:\n{source_notes}"
+        return _synthesize_multi_hop_answer(
+            self.provider,
+            question=question,
+            source_notes=source_notes,
+        )
+
+    def answer(
+        self,
+        question: str,
+        *,
+        limit: int | None = None,
+        document_name: str | None = None,
+        retrieval_mode: str = "auto",
+    ) -> dict[str, Any]:
+        """Run retrieval, generate, validate, and repair at most once."""
+        trace = self.workflow.run(
+            question,
+            limit=limit,
+            document_name=document_name,
+            retrieval_mode=retrieval_mode,
+        )
+        sources = self._sources_from_trace(trace)
+        route_mode = str(trace["route"]["mode"])
+        comparison = trace.get("comparison") or {}
+        if comparison.get("missing_documents"):
+            result = RAGAnswer(
+                answer=(
+                    "The retrieved evidence is insufficient for all requested sources: "
+                    + ", ".join(str(item) for item in comparison["missing_documents"])
+                    + "."
+                ),
+                sources=sources,
+                insufficient_evidence=True,
+            )
+            return self._result_payload(trace, result, repair_attempted=False)
+        if not sources or max(source.score for source in sources) < self.min_retrieval_score:
+            result = RAGAnswer(
+                answer="The retrieved evidence is insufficient to answer this question.",
+                sources=sources,
+                insufficient_evidence=True,
+            )
+            return self._result_payload(trace, result, repair_attempted=False)
+
+        context = format_grouped_evidence(sources) if route_mode == "multi_hop" else format_evidence(sources)
+        if route_mode in {"multi_hop", "multi_summary"}:
+            draft = self._generate_multi(question, sources, summary_only=route_mode == "multi_summary")
+        else:
+            draft = self.provider.answer(question=question, context=context)
+        failures = _citation_failures(draft, sources)
+        if route_mode in {"multi_hop", "multi_summary"}:
+            failures.extend(_multi_hop_source_failures(draft, sources))
+        repair_attempted = bool(failures)
+        if failures:
+            draft = _repair_answer_once(
+                self.provider,
+                question=question,
+                context=context,
+                draft=draft,
+                failures=failures,
+            )
+        valid = validate_answer_citations(draft, sources)
+        if route_mode in {"multi_hop", "multi_summary"}:
+            valid = valid and not _multi_hop_source_failures(draft, sources)
+        if not valid:
+            result = RAGAnswer(
+                answer=(
+                    "The generated answer did not contain valid references to the "
+                    "retrieved evidence, so it was withheld. Please retry the question."
+                ),
+                sources=sources,
+                insufficient_evidence=True,
+            )
+        else:
+            result = RAGAnswer(
+                answer=draft,
+                sources=sources,
+                insufficient_evidence=answer_declines(draft),
+            )
+        return self._result_payload(trace, result, repair_attempted=repair_attempted)
+
+    @staticmethod
+    def _result_payload(
+        trace: dict[str, Any],
+        result: RAGAnswer,
+        *,
+        repair_attempted: bool,
+    ) -> dict[str, Any]:
+        return {
+            "answer": result.answer,
+            "sources": [
+                {
+                    "document": source.document_name,
+                    "page": source.page_number,
+                    "chunk_id": source.chunk_id,
+                    "score": source.score,
+                }
+                for source in result.sources
+            ],
+            "insufficient_evidence": result.insufficient_evidence,
+            "route": trace["route"],
+            "steps": trace["steps"],
+            "repair_attempted": repair_attempted,
+        }

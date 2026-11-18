@@ -177,6 +177,10 @@ The bounded Milestone 6 workflow is available at `POST /agent/plan`. It exposes 
 route and tool trace without generating an answer, which makes routing and evidence selection
 auditable before adding an LLM generation node. See [`docs/AGENT_TOOLS.md`](docs/AGENT_TOOLS.md).
 
+`POST /agent/answer` runs the same bounded route, sends its evidence to Ollama, and applies the
+existing citation support validator with at most one repair retry. `/ask` remains the simpler
+direct RAG endpoint.
+
 8. Evaluate retrieval on the checked-in EEG question set:
 
    ```bash

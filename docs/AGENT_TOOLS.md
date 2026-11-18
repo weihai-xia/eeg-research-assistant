@@ -71,9 +71,12 @@ route_query
   └─ probe         → one evidence probe → promote once or stay single
 ```
 
-The workflow never loops indefinitely and never calls Ollama. Its trace records
-the route, tool steps, metadata candidates, and evidence so a later generation
-node can be audited. The API exposes this trace at `POST /agent/plan`.
+The retrieval workflow never loops indefinitely. Its trace records the route,
+tool steps, metadata candidates, and evidence so the generation node can be
+audited. `AgentAnswerWorkflow` then consumes that trace, calls Ollama once for
+generation, validates every Evidence label and its lexical support, and allows
+at most one repair call when validation fails. The API exposes the trace at
+`POST /agent/plan` and the generated result at `POST /agent/answer`.
 
 ## Example wiring
 
