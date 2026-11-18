@@ -47,8 +47,9 @@ _NON_CLAIM_PREFIXES = (
 
 
 def answer_declines(answer: str) -> bool:
-    """Detect an explicit model refusal so the API flag matches its answer text."""
-    return bool(_INSUFFICIENT_RE.search(answer))
+    """Detect a whole-answer refusal, not a local multi-source limitation."""
+    first_content = next((line.strip() for line in answer.splitlines() if line.strip()), "")
+    return bool(_INSUFFICIENT_RE.search(first_content))
 
 
 def _claim_terms(text: str) -> set[str]:
@@ -435,7 +436,7 @@ class RAGService:
                 lexical_weight=self.lexical_weight,
             )
         self.last_timings["retrieval_ms"] = (time.perf_counter() - retrieval_start) * 1000
-        if not sources or sources[0].score < self.min_retrieval_score:
+        if not sources or sources[0].relevance_score < self.min_retrieval_score:
             return RAGAnswer(
                 answer="The retrieved evidence is insufficient to answer this question.",
                 sources=sources,

@@ -28,6 +28,12 @@ class SearchResult:
     page_number: int
     score: float
     text: str
+    final_score: float | None = None
+
+    @property
+    def relevance_score(self) -> float:
+        """Return the hybrid reranking score when available."""
+        return self.final_score if self.final_score is not None else self.score
 
 
 @dataclass(frozen=True)

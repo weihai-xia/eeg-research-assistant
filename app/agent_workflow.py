@@ -191,15 +191,23 @@ class AgentAnswerWorkflow:
                 page_number=int(item["page"]),
                 score=float(item["score"]),
                 text=str(item["text"]),
+                final_score=float(item["hybrid_score"]) if "hybrid_score" in item else None,
             )
             for item in evidence
         ]
 
-    def _generate_multi(self, question: str, sources: list[SearchResult], *, summary_only: bool) -> str:
+    def _generate_multi(
+        self,
+        question: str,
+        sources: list[SearchResult],
+        *,
+        summary_only: bool,
+    ) -> tuple[str, list[str]]:
         grouped: dict[str, list[SearchResult]] = {}
         for source in sources:
             grouped.setdefault(source.document_name, []).append(source)
         notes: list[str] = []
+        unsupported_documents: list[str] = []
         index_by_document: dict[str, list[int]] = {}
         for index, source in enumerate(sources, start=1):
             index_by_document.setdefault(source.document_name, []).append(index)
@@ -211,16 +219,23 @@ class AgentAnswerWorkflow:
                 sources=document_sources,
             )
             if answer_declines(local_answer) or not validate_answer_citations(local_answer, document_sources):
-                notes.append(f"Source: {document}\n- Evidence is insufficient for the requested aspect.")
+                unsupported_documents.append(document)
+                notes.append(f"- Evidence is insufficient for {document} on the requested aspect.")
                 continue
-            notes.append(_remap_local_evidence_labels(local_answer, index_by_document[document]))
+            note = _remap_local_evidence_labels(local_answer, index_by_document[document])
+            if summary_only and note.lower().startswith("source:"):
+                note = note.split("\n", maxsplit=1)[-1]
+            notes.append(note)
         source_notes = "\n\n".join(notes)
         if summary_only:
-            return f"Sources:\n{source_notes}"
-        return _synthesize_multi_hop_answer(
-            self.provider,
-            question=question,
-            source_notes=source_notes,
+            return f"Per-paper evidence:\n{source_notes}", unsupported_documents
+        return (
+            _synthesize_multi_hop_answer(
+                self.provider,
+                question=question,
+                source_notes=source_notes,
+            ),
+            unsupported_documents,
         )
 
     def answer(
@@ -252,7 +267,7 @@ class AgentAnswerWorkflow:
                 insufficient_evidence=True,
             )
             return self._result_payload(trace, result, repair_attempted=False, citation_validated=True)
-        if not sources or max(source.score for source in sources) < self.min_retrieval_score:
+        if not sources or max(source.relevance_score for source in sources) < self.min_retrieval_score:
             result = RAGAnswer(
                 answer="The retrieved evidence is insufficient to answer this question.",
                 sources=sources,
@@ -261,12 +276,17 @@ class AgentAnswerWorkflow:
             return self._result_payload(trace, result, repair_attempted=False, citation_validated=True)
 
         context = format_grouped_evidence(sources) if route_mode == "multi_hop" else format_evidence(sources)
+        unsupported_documents: list[str] = []
         if route_mode in {"multi_hop", "multi_summary"}:
-            draft = self._generate_multi(question, sources, summary_only=route_mode == "multi_summary")
+            draft, unsupported_documents = self._generate_multi(
+                question,
+                sources,
+                summary_only=route_mode == "multi_summary",
+            )
         else:
             draft = self.provider.answer(question=question, context=context)
         failures = _citation_failures(draft, sources)
-        if route_mode in {"multi_hop", "multi_summary"}:
+        if route_mode == "multi_hop":
             failures.extend(_multi_hop_source_failures(draft, sources))
         if route_mode == "multi_hop":
             failures.extend(
@@ -283,7 +303,7 @@ class AgentAnswerWorkflow:
                 failures=failures,
             )
         valid = validate_answer_citations(draft, sources)
-        if route_mode in {"multi_hop", "multi_summary"}:
+        if route_mode == "multi_hop":
             valid = valid and not _multi_hop_source_failures(draft, sources)
         if route_mode == "multi_hop":
             valid = valid and not _comparison_template_failures(draft)
@@ -300,13 +320,15 @@ class AgentAnswerWorkflow:
             result = RAGAnswer(
                 answer=draft,
                 sources=sources,
-                insufficient_evidence=answer_declines(draft),
+                insufficient_evidence=False,
             )
         return self._result_payload(
             trace,
             result,
             repair_attempted=repair_attempted,
             citation_validated=valid,
+            partial_evidence=bool(unsupported_documents),
+            unsupported_documents=unsupported_documents,
         )
 
     @staticmethod
@@ -316,6 +338,8 @@ class AgentAnswerWorkflow:
         *,
         repair_attempted: bool,
         citation_validated: bool,
+        partial_evidence: bool = False,
+        unsupported_documents: list[str] | None = None,
     ) -> dict[str, Any]:
         return {
             "answer": result.answer,
@@ -330,6 +354,8 @@ class AgentAnswerWorkflow:
             ],
             "insufficient_evidence": result.insufficient_evidence,
             "citation_validated": citation_validated,
+            "partial_evidence": partial_evidence,
+            "unsupported_documents": unsupported_documents or [],
             "route": trace["route"],
             "steps": trace["steps"],
             "repair_attempted": repair_attempted,

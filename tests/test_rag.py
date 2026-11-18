@@ -149,7 +149,9 @@ def test_rag_returns_sources_from_retriever_not_provider() -> None:
     result = service.ask("How does HEEGNet align domains?", limit=5)
 
     assert result.answer == "HEEGNet uses an alignment module [Evidence 1]."
-    assert result.sources == [source()]
+    assert len(result.sources) == 1
+    assert result.sources[0].chunk_id == source().chunk_id
+    assert result.sources[0].relevance_score != result.sources[0].score
     assert result.insufficient_evidence is False
     assert "Document: HEEGNet.pdf" in provider.context
 

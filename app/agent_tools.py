@@ -22,6 +22,7 @@ def _source_dict(source: SearchResult) -> dict[str, Any]:
         "page": source.page_number,
         "chunk_id": source.chunk_id,
         "score": source.score,
+        "hybrid_score": source.relevance_score,
         "text": source.text,
     }
 

@@ -38,21 +38,18 @@ def rerank(
     limit: int,
     lexical_weight: float = 0.5,
 ) -> list[SearchResult]:
-    """Rerank semantic candidates using lexical coverage as a tie-breaker.
-
-    This is intentionally dependency-free. The original Qdrant score remains in
-    each result; reranking only changes ordering and never fabricates metadata.
-    """
+    """Rerank candidates and preserve a calibrated hybrid relevance score."""
     query_terms = _terms(query)
     if not query_terms:
         return candidates[:limit]
 
-    def ranking_key(result: SearchResult) -> tuple[float, float]:
+    def hybrid_score(result: SearchResult) -> float:
         overlap = len(query_terms & _terms(result.text)) / len(query_terms)
         semantic_weight = 1.0 - lexical_weight
-        return (semantic_weight * result.score + lexical_weight * overlap, result.score)
+        return semantic_weight * result.score + lexical_weight * overlap
 
-    return sorted(candidates, key=ranking_key, reverse=True)[:limit]
+    ranked = sorted(candidates, key=lambda result: (hybrid_score(result), result.score), reverse=True)
+    return [replace(result, final_score=hybrid_score(result)) for result in ranked[:limit]]
 
 
 def search(

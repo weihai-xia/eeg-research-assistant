@@ -78,6 +78,12 @@ generation, validates every Evidence label and its lexical support, and allows
 at most one repair call when validation fails. The API exposes the trace at
 `POST /agent/plan` and the generated result at `POST /agent/answer`.
 
+Evidence retains its raw vector `score` and adds a `hybrid_score`. Refusal
+gating uses `hybrid_score`, so exact lexical evidence for a rare method name is
+not rejected solely because its embedding cosine score is low. Multi-paper
+summaries return `partial_evidence` and `unsupported_documents` when one source
+cannot support a sub-answer but other papers can still be summarized.
+
 ## Example wiring
 
 ```python

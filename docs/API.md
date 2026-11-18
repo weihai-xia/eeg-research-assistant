@@ -131,6 +131,11 @@ The endpoint shares the same Evidence support checks as `/ask`: out-of-range,
 uncited, or lexically unsupported claims are repaired once and then withheld if
 still invalid.
 
+Agent refusal gating uses an internal hybrid relevance score rather than only
+the raw vector score. Multi-paper summaries may return `partial_evidence: true`
+with `unsupported_documents` when only some requested papers lack
+source-specific evidence.
+
 ## Error responses
 
 - `400`: invalid filename or empty upload body;

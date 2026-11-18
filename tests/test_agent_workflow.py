@@ -81,6 +81,13 @@ class FakeProvider:
         return "HEEGNet uses domain alignment [Evidence 1]."
 
 
+class PartialSummaryProvider(FakeProvider):
+    def answer_source(self, *, question: str, document: str, context: str) -> str:
+        if "heegnet" in document.lower():
+            return f"Source: {document}\n- Evidence is insufficient for the requested aspect."
+        return super().answer_source(question=question, document=document, context=context)
+
+
 def make_workflow() -> ConstrainedAgentWorkflow:
     metadata = PaperMetadataStore(
         [
@@ -159,3 +166,17 @@ def test_answer_workflow_uses_per_paper_evidence_for_comparison() -> None:
     assert result["route"]["mode"] == "multi_hop"
     assert len(result["sources"]) == 2
     assert result["insufficient_evidence"] is False
+
+
+def test_summary_keeps_partial_results_when_one_source_declines() -> None:
+    answer_workflow = AgentAnswerWorkflow(
+        make_workflow(),
+        PartialSummaryProvider("unused"),
+        min_retrieval_score=0.4,
+    )
+
+    result = answer_workflow.answer("Summarize HEEGNet, LATTE, and HyBRA", limit=6)
+
+    assert result["insufficient_evidence"] is False
+    assert result["partial_evidence"] is True
+    assert result["unsupported_documents"] == ["heegnet.pdf"]
