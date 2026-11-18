@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.agent_tools import ResearchTools
+from app.agent_workflow import build_workflow
 from app.config import Settings
 from app.embeddings import LocalEmbedder
 from app.ingestion import index_pdf
@@ -34,6 +35,18 @@ class AskRequest(BaseModel):
     retrieval_mode: Literal["auto", "single", "multi_hop", "multi_summary"] = Field(
         default="auto",
         description="Routing strategy: automatic, single-paper, two-paper comparison, or three-paper summary.",
+    )
+
+
+class AgentPlanRequest(BaseModel):
+    """Input for the inspectable, evidence-only agent workflow."""
+
+    question: Annotated[str, Field(min_length=1, max_length=2_000, description="Research question.")]
+    limit: Annotated[int | None, Field(ge=1, le=10, description="Maximum evidence chunks.")] = None
+    document: Annotated[str | None, Field(min_length=1, max_length=255, description="Optional PDF filter.")] = None
+    retrieval_mode: Literal["auto", "single", "multi_hop", "multi_summary"] = Field(
+        default="auto",
+        description="Bounded routing mode.",
     )
 
 
@@ -90,6 +103,10 @@ async def lifespan(app: FastAPI):
         lexical_weight=settings.lexical_weight,
         default_limit=settings.retrieval_limit,
         metadata_store=app.state.metadata_store,
+    )
+    app.state.agent_workflow = build_workflow(
+        tools=app.state.agent_tools,
+        metadata=app.state.metadata_store,
     )
     yield
 
@@ -236,6 +253,23 @@ async def ask(payload: AskRequest, request: Request) -> AskResponse:
             for source in result.sources
         ],
         insufficient_evidence=result.insufficient_evidence,
+    )
+
+
+@app.post(
+    "/agent/plan",
+    tags=["Agent"],
+    summary="Inspect the bounded agent retrieval plan",
+    responses={400: {"description": "Question is invalid."}},
+)
+async def agent_plan(payload: AgentPlanRequest, request: Request) -> dict[str, object]:
+    """Route a question and collect evidence without generating an LLM answer."""
+    workflow = request.app.state.agent_workflow
+    return workflow.run(
+        payload.question,
+        limit=payload.limit,
+        document_name=payload.document,
+        retrieval_mode=payload.retrieval_mode,
     )
 
 

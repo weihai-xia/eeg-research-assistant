@@ -173,6 +173,10 @@ catalog, deduplicates PDF filenames, and exposes title/year/DOI plus determinist
 dataset, and method facets. See [`docs/PAPER_METADATA.md`](docs/PAPER_METADATA.md). Metadata
 filters can narrow the candidate papers before chunk retrieval.
 
+The bounded Milestone 6 workflow is available at `POST /agent/plan`. It exposes the selected
+route and tool trace without generating an answer, which makes routing and evidence selection
+auditable before adding an LLM generation node. See [`docs/AGENT_TOOLS.md`](docs/AGENT_TOOLS.md).
+
 8. Evaluate retrieval on the checked-in EEG question set:
 
    ```bash

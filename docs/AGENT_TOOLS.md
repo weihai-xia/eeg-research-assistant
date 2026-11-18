@@ -58,6 +58,23 @@ never silently replaced with evidence from another paper.
 - The existing `/ask` endpoint remains unchanged; these tools are an additive
   foundation for a later LangGraph workflow.
 
+## Bounded workflow
+
+`app/agent_workflow.py` combines the Query Router with these tools in a finite
+state transition:
+
+```text
+route_query
+  ├─ single        → metadata candidates → retrieve_evidence
+  ├─ multi_hop     → compare_papers with a fixed per-paper quota
+  ├─ multi_summary → compare_papers with a fixed per-paper quota
+  └─ probe         → one evidence probe → promote once or stay single
+```
+
+The workflow never loops indefinitely and never calls Ollama. Its trace records
+the route, tool steps, metadata candidates, and evidence so a later generation
+node can be audited. The API exposes this trace at `POST /agent/plan`.
+
 ## Example wiring
 
 ```python

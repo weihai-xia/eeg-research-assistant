@@ -100,6 +100,21 @@ List indexed papers and their page/chunk counts.
 Delete all indexed chunks for one PDF. The name must be a safe `.pdf` filename. Returns `404` if
 the document is not indexed.
 
+### `POST /agent/plan`
+
+Inspect the bounded Milestone 6 workflow without invoking Ollama. The response
+shows the Query Router decision, metadata candidates, selected tool steps, and
+retrieved evidence or per-paper comparison blocks.
+
+```bash
+curl -X POST http://localhost:8000/agent/plan \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"Compare HEEGNet and LATTE"}'
+```
+
+This endpoint is intended for debugging and demos. It is not an answer endpoint;
+`POST /ask` remains the endpoint that performs grounded answer generation.
+
 ## Error responses
 
 - `400`: invalid filename or empty upload body;
