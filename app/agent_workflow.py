@@ -76,7 +76,16 @@ class ConstrainedAgentWorkflow:
         self.metadata = metadata
 
     def _catalog(self) -> list[str]:
-        return [record.document for record in self.metadata.all()]
+        metadata_names = [record.document for record in self.metadata.all()]
+        store = getattr(self.tools, "store", None)
+        indexed_names = []
+        if store is not None:
+            indexed_names = [
+                str(item["document"])
+                for item in store.list_documents()
+                if "document" in item
+            ]
+        return list(dict.fromkeys((*metadata_names, *indexed_names)))
 
     def _requested_documents(self, question: str) -> list[str]:
         catalog = self._catalog()
@@ -96,6 +105,11 @@ class ConstrainedAgentWorkflow:
         decision = route_query(question, forced_mode=retrieval_mode)
         trace = AgentRun(question=question, route=decision)
         effective_limit = limit or self.tools.default_limit
+
+        if decision.mode == "single" and document_name is None:
+            requested = self._requested_documents(question)
+            if len(requested) == 1:
+                document_name = requested[0]
 
         if decision.mode == "probe" and document_name is None:
             trace.steps.append("search_papers: probe")
@@ -237,14 +251,14 @@ class AgentAnswerWorkflow:
                 sources=sources,
                 insufficient_evidence=True,
             )
-            return self._result_payload(trace, result, repair_attempted=False)
+            return self._result_payload(trace, result, repair_attempted=False, citation_validated=True)
         if not sources or max(source.score for source in sources) < self.min_retrieval_score:
             result = RAGAnswer(
                 answer="The retrieved evidence is insufficient to answer this question.",
                 sources=sources,
                 insufficient_evidence=True,
             )
-            return self._result_payload(trace, result, repair_attempted=False)
+            return self._result_payload(trace, result, repair_attempted=False, citation_validated=True)
 
         context = format_grouped_evidence(sources) if route_mode == "multi_hop" else format_evidence(sources)
         if route_mode in {"multi_hop", "multi_summary"}:
@@ -288,7 +302,12 @@ class AgentAnswerWorkflow:
                 sources=sources,
                 insufficient_evidence=answer_declines(draft),
             )
-        return self._result_payload(trace, result, repair_attempted=repair_attempted)
+        return self._result_payload(
+            trace,
+            result,
+            repair_attempted=repair_attempted,
+            citation_validated=valid,
+        )
 
     @staticmethod
     def _result_payload(
@@ -296,6 +315,7 @@ class AgentAnswerWorkflow:
         result: RAGAnswer,
         *,
         repair_attempted: bool,
+        citation_validated: bool,
     ) -> dict[str, Any]:
         return {
             "answer": result.answer,
@@ -309,6 +329,7 @@ class AgentAnswerWorkflow:
                 for source in result.sources
             ],
             "insufficient_evidence": result.insufficient_evidence,
+            "citation_validated": citation_validated,
             "route": trace["route"],
             "steps": trace["steps"],
             "repair_attempted": repair_attempted,

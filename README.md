@@ -181,6 +181,16 @@ auditable before adding an LLM generation node. See [`docs/AGENT_TOOLS.md`](docs
 existing citation support validator with at most one repair retry. `/ask` remains the simpler
 direct RAG endpoint.
 
+Run the Agent-specific evaluation set with:
+
+```bash
+HF_HUB_OFFLINE=1 uv run python -m scripts.evaluate_agent --plan-only
+```
+
+This fast mode checks route/tool choice, paper scope, per-paper coverage, and loop safety. The
+full command also calls Ollama and checks refusal behavior plus final citation support. See
+[`docs/AGENT_EVALUATION.md`](docs/AGENT_EVALUATION.md).
+
 8. Evaluate retrieval on the checked-in EEG question set:
 
    ```bash
