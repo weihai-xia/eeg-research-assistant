@@ -30,6 +30,20 @@ _CLAIM_STOPWORDS = {
     "from", "has", "have", "in", "into", "is", "it", "of", "on", "or", "that",
     "the", "their", "this", "to", "uses", "using", "was", "were", "which", "with",
 }
+_COMPARISON_HEADING_PREFIXES = (
+    "question:",
+    "papers considered:",
+    "per-paper evidence:",
+    "shared findings:",
+    "key differences:",
+    "limitations / insufficient evidence:",
+    "sources:",
+)
+_NON_CLAIM_PREFIXES = (
+    "none established from the evidence",
+    "none identified",
+    "evidence is insufficient",
+)
 
 
 def answer_declines(answer: str) -> bool:
@@ -49,6 +63,24 @@ def _claim_terms(text: str) -> set[str]:
     return terms
 
 
+def _remove_comparison_scaffolding(answer: str) -> str:
+    """Keep comparison claims while ignoring structural headings and paper lists."""
+    headings = {prefix[:-1] for prefix in _COMPARISON_HEADING_PREFIXES}
+    output: list[str] = []
+    skipped_list = False
+    for line in answer.splitlines():
+        stripped = line.strip()
+        lowered = stripped.lower().rstrip(":")
+        if lowered in headings:
+            skipped_list = lowered in {"papers considered", "sources"}
+            continue
+        if skipped_list and stripped.startswith("-"):
+            continue
+        skipped_list = False
+        output.append(line)
+    return "\n".join(output)
+
+
 def citation_support_details(answer: str, sources: list[SearchResult]) -> tuple[bool, list[str]]:
     """Check that cited claims have lexical support in their cited chunks.
 
@@ -64,6 +96,7 @@ def citation_support_details(answer: str, sources: list[SearchResult]) -> tuple[
     # Models commonly put one citation at the end of a short paragraph that
     # contains two sentences. Treat paragraph-level citations as covering the
     # paragraph, while still checking each sentence's terms independently.
+    answer = _remove_comparison_scaffolding(answer)
     blocks = [part.strip() for part in re.split(r"\n\s*\n", answer) if part.strip()]
     paragraphs: list[str] = []
     pending: list[str] = []
@@ -82,6 +115,11 @@ def citation_support_details(answer: str, sources: list[SearchResult]) -> tuple[
             if part.strip()
         ]
         for sentence in sentences:
+            structural = sentence.lstrip("- ").strip().lower()
+            if any(structural.startswith(prefix) for prefix in _COMPARISON_HEADING_PREFIXES):
+                continue
+            if any(structural.startswith(prefix) for prefix in _NON_CLAIM_PREFIXES):
+                continue
             sentence_labels = [int(value) for value in _EVIDENCE_LABEL_RE.findall(sentence)]
             labels_for_claim = sentence_labels or paragraph_labels
             claim = _EVIDENCE_LABEL_RE.sub("", sentence)

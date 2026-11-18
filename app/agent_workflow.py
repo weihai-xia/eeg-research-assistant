@@ -21,6 +21,21 @@ from app.rag import (
     validate_answer_citations,
 )
 
+_COMPARISON_HEADINGS = (
+    "Question:",
+    "Papers considered:",
+    "Per-paper evidence:",
+    "Shared findings:",
+    "Key differences:",
+    "Limitations / insufficient evidence:",
+    "Sources:",
+)
+
+
+def _comparison_template_failures(answer: str) -> list[str]:
+    """Return missing required headings for a research comparison answer."""
+    return [heading for heading in _COMPARISON_HEADINGS if heading not in answer]
+
 
 @dataclass
 class AgentRun:
@@ -239,6 +254,11 @@ class AgentAnswerWorkflow:
         failures = _citation_failures(draft, sources)
         if route_mode in {"multi_hop", "multi_summary"}:
             failures.extend(_multi_hop_source_failures(draft, sources))
+        if route_mode == "multi_hop":
+            failures.extend(
+                f"missing comparison heading: {heading}"
+                for heading in _comparison_template_failures(draft)
+            )
         repair_attempted = bool(failures)
         if failures:
             draft = _repair_answer_once(
@@ -251,6 +271,8 @@ class AgentAnswerWorkflow:
         valid = validate_answer_citations(draft, sources)
         if route_mode in {"multi_hop", "multi_summary"}:
             valid = valid and not _multi_hop_source_failures(draft, sources)
+        if route_mode == "multi_hop":
+            valid = valid and not _comparison_template_failures(draft)
         if not valid:
             result = RAGAnswer(
                 answer=(

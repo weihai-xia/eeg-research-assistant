@@ -54,12 +54,26 @@ state that document-specific mechanism with its Evidence label."""
 Do not add facts beyond the notes. Preserve the Evidence labels already present
 in the notes. Return exactly this structure:
 
-Sources:
-- <paper or method>: <one supported finding> [Evidence N]
+Question:
+<repeat the question>
+
+Papers considered:
+- <paper name>
+
+Per-paper evidence:
 - <paper or method>: <one supported finding> [Evidence N]
 
-Comparison:
-- <only a comparison directly supported by the source findings> [Evidence N] [Evidence M]
+Shared findings:
+- <shared finding, or "None established from the evidence"> [Evidence N] [Evidence M]
+
+Key differences:
+- <directly supported difference, or "None established from the evidence"> [Evidence N] [Evidence M]
+
+Limitations / insufficient evidence:
+- <missing or non-comparable evidence, or "None identified">
+
+Sources:
+- <source citation summary with the existing Evidence labels>
 
 If any required source note says evidence is insufficient, state that limitation
 in its bullet without an Evidence label. Never write placeholder labels such as
@@ -80,7 +94,10 @@ task unless the notes say so."""
         system_prompt = """You repair a grounded EEG research answer after citation validation failed.
 Use only the supplied evidence. Remove unsupported claims rather than guessing.
 Every factual bullet must include valid [Evidence N] labels from the evidence.
-Keep the requested answer structure and return only the corrected answer."""
+Keep the requested answer structure and return only the corrected answer. For a
+multi-paper comparison, preserve these headings exactly: Question:, Papers
+considered:, Per-paper evidence:, Shared findings:, Key differences:,
+Limitations / insufficient evidence:, Sources:."""
         feedback = "\n".join(f"- {failure}" for failure in failures[:5])
         user_prompt = (
             f"Question: {question}\n\nEvidence:\n{context}\n\n"

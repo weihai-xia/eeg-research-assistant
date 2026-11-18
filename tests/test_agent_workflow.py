@@ -64,7 +64,17 @@ class FakeProvider:
         return f"Source: {document}\n- {document} uses domain alignment [Evidence 1]."
 
     def synthesize_multi_hop(self, *, question: str, source_notes: str) -> str:
-        return "Sources:\n- Papers use domain alignment [Evidence 1] [Evidence 2]."
+        return (
+            "Question:\nCompare HEEGNet and LATTE.\n\n"
+            "Papers considered:\n- heegnet.pdf\n- latte-hyperbolic.pdf\n\n"
+            "Per-paper evidence:\n"
+            "- HEEGNet uses domain alignment [Evidence 1].\n"
+            "- LATTE uses domain alignment [Evidence 2].\n\n"
+            "Shared findings:\n- Both use domain alignment [Evidence 1] [Evidence 2].\n\n"
+            "Key differences:\n- None established from the evidence.\n\n"
+            "Limitations / insufficient evidence:\n- None identified.\n\n"
+            "Sources:\n- Evidence 1 and Evidence 2."
+        )
 
     def repair_answer(self, *, question: str, context: str, draft: str, failures: list[str]) -> str:
         self.repair_calls += 1
