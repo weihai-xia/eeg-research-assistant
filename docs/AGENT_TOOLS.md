@@ -84,6 +84,13 @@ not rejected solely because its embedding cosine score is low. Multi-paper
 summaries return `partial_evidence` and `unsupported_documents` when one source
 cannot support a sub-answer but other papers can still be summarized.
 
+Two-paper comparisons use at most three chunks per paper by default; three-paper
+summaries use at most two. These quotas are configurable with
+`AGENT_COMPARISON_CHUNKS_PER_PAPER` and `AGENT_SUMMARY_CHUNKS_PER_PAPER` and
+are further bounded by an API request's total `limit`. Agent answers include a
+`generation_trace` containing the initial draft, validation failures, optional
+single repair draft, and final validation failures for evaluation and debugging.
+
 ## Example wiring
 
 ```python

@@ -40,3 +40,7 @@ answer's refusal and citation-support checks pass.
 
 `--max-steps` defaults to 4. This is a regression guard against accidental
 open-ended loops or repeated retrieval calls.
+
+For full runs, each result also stores `generation_trace`. Use this record to
+diagnose a withheld comparison: it contains the initial draft, citation/template
+validation failures, the one permitted repair draft, and final failures.

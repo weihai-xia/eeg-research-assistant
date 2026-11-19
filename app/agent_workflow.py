@@ -71,9 +71,18 @@ class ConstrainedAgentWorkflow:
     explicit tool-call boundary and source coverage information.
     """
 
-    def __init__(self, tools: ResearchTools, metadata: PaperMetadataStore) -> None:
+    def __init__(
+        self,
+        tools: ResearchTools,
+        metadata: PaperMetadataStore,
+        *,
+        comparison_chunks_per_paper: int = 3,
+        summary_chunks_per_paper: int = 2,
+    ) -> None:
         self.tools = tools
         self.metadata = metadata
+        self.comparison_chunks_per_paper = comparison_chunks_per_paper
+        self.summary_chunks_per_paper = summary_chunks_per_paper
 
     def _catalog(self) -> list[str]:
         metadata_names = [record.document for record in self.metadata.all()]
@@ -135,11 +144,16 @@ class ConstrainedAgentWorkflow:
         if decision.mode in {"multi_hop", "multi_summary"} and document_name is None:
             requested = self._requested_documents(question)
             if len(requested) >= 2:
+                configured_quota = (
+                    self.comparison_chunks_per_paper
+                    if decision.mode == "multi_hop"
+                    else self.summary_chunks_per_paper
+                )
                 trace.steps.append("compare_papers: fixed per-paper quota")
                 trace.comparison = self.tools.compare_papers(
                     question,
                     requested,
-                    limit_per_paper=max(1, effective_limit // len(requested)),
+                    limit_per_paper=min(configured_quota, max(1, effective_limit // len(requested))),
                 )
                 trace.evidence = None
                 trace.steps.append("route complete")
@@ -157,9 +171,20 @@ class ConstrainedAgentWorkflow:
         return trace.to_dict()
 
 
-def build_workflow(*, tools: ResearchTools, metadata: PaperMetadataStore) -> ConstrainedAgentWorkflow:
+def build_workflow(
+    *,
+    tools: ResearchTools,
+    metadata: PaperMetadataStore,
+    comparison_chunks_per_paper: int = 3,
+    summary_chunks_per_paper: int = 2,
+) -> ConstrainedAgentWorkflow:
     """Create the default bounded workflow for API or CLI integrations."""
-    return ConstrainedAgentWorkflow(tools, metadata)
+    return ConstrainedAgentWorkflow(
+        tools,
+        metadata,
+        comparison_chunks_per_paper=comparison_chunks_per_paper,
+        summary_chunks_per_paper=summary_chunks_per_paper,
+    )
 
 
 class AgentAnswerWorkflow:
@@ -238,6 +263,23 @@ class AgentAnswerWorkflow:
             unsupported_documents,
         )
 
+    @staticmethod
+    def _validation_failures(
+        answer: str,
+        sources: list[SearchResult],
+        *,
+        route_mode: str,
+    ) -> list[str]:
+        """Collect deterministic reasons for withholding or repairing an answer."""
+        failures = _citation_failures(answer, sources)
+        if route_mode == "multi_hop":
+            failures.extend(_multi_hop_source_failures(answer, sources))
+            failures.extend(
+                f"missing comparison heading: {heading}"
+                for heading in _comparison_template_failures(answer)
+            )
+        return failures
+
     def answer(
         self,
         question: str,
@@ -285,15 +327,10 @@ class AgentAnswerWorkflow:
             )
         else:
             draft = self.provider.answer(question=question, context=context)
-        failures = _citation_failures(draft, sources)
-        if route_mode == "multi_hop":
-            failures.extend(_multi_hop_source_failures(draft, sources))
-        if route_mode == "multi_hop":
-            failures.extend(
-                f"missing comparison heading: {heading}"
-                for heading in _comparison_template_failures(draft)
-            )
+        initial_draft = draft
+        failures = self._validation_failures(draft, sources, route_mode=route_mode)
         repair_attempted = bool(failures)
+        repaired_draft: str | None = None
         if failures:
             draft = _repair_answer_once(
                 self.provider,
@@ -302,11 +339,9 @@ class AgentAnswerWorkflow:
                 draft=draft,
                 failures=failures,
             )
-        valid = validate_answer_citations(draft, sources)
-        if route_mode == "multi_hop":
-            valid = valid and not _multi_hop_source_failures(draft, sources)
-        if route_mode == "multi_hop":
-            valid = valid and not _comparison_template_failures(draft)
+            repaired_draft = draft
+        final_failures = self._validation_failures(draft, sources, route_mode=route_mode)
+        valid = not final_failures
         if not valid:
             result = RAGAnswer(
                 answer=(
@@ -329,6 +364,12 @@ class AgentAnswerWorkflow:
             citation_validated=valid,
             partial_evidence=bool(unsupported_documents),
             unsupported_documents=unsupported_documents,
+            generation_trace={
+                "initial_draft": initial_draft,
+                "initial_validation_failures": failures,
+                "repaired_draft": repaired_draft,
+                "final_validation_failures": final_failures,
+            },
         )
 
     @staticmethod
@@ -340,6 +381,7 @@ class AgentAnswerWorkflow:
         citation_validated: bool,
         partial_evidence: bool = False,
         unsupported_documents: list[str] | None = None,
+        generation_trace: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         return {
             "answer": result.answer,
@@ -359,4 +401,5 @@ class AgentAnswerWorkflow:
             "route": trace["route"],
             "steps": trace["steps"],
             "repair_attempted": repair_attempted,
+            "generation_trace": generation_trace,
         }

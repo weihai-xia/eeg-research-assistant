@@ -27,6 +27,12 @@ class Settings:
     # 0.40 avoids rejecting those answers while still filtering weak matches.
     min_retrieval_score: float = float(os.getenv("MIN_RETRIEVAL_SCORE", "0.40"))
     lexical_weight: float = float(os.getenv("LEXICAL_WEIGHT", "0.50"))
+    agent_comparison_chunks_per_paper: int = int(
+        os.getenv("AGENT_COMPARISON_CHUNKS_PER_PAPER", "3")
+    )
+    agent_summary_chunks_per_paper: int = int(
+        os.getenv("AGENT_SUMMARY_CHUNKS_PER_PAPER", "2")
+    )
 
     @property
     def cors_origins(self) -> tuple[str, ...]:
@@ -48,5 +54,9 @@ class Settings:
             raise ValueError("MIN_RETRIEVAL_SCORE must be between -1 and 1")
         if not 0 <= self.lexical_weight <= 1:
             raise ValueError("LEXICAL_WEIGHT must be between 0 and 1")
+        if self.agent_comparison_chunks_per_paper < 1:
+            raise ValueError("AGENT_COMPARISON_CHUNKS_PER_PAPER must be positive")
+        if self.agent_summary_chunks_per_paper < 1:
+            raise ValueError("AGENT_SUMMARY_CHUNKS_PER_PAPER must be positive")
         if self.ollama_timeout_seconds <= 0:
             raise ValueError("OLLAMA_TIMEOUT_SECONDS must be positive")

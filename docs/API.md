@@ -136,6 +136,11 @@ the raw vector score. Multi-paper summaries may return `partial_evidence: true`
 with `unsupported_documents` when only some requested papers lack
 source-specific evidence.
 
+For Agent comparison diagnostics, `/agent/answer` returns `generation_trace`
+with the initial draft, validation failures, optional repair draft, and final
+validation failures. Two-paper comparisons use at most three chunks per paper
+by default; configure this with `AGENT_COMPARISON_CHUNKS_PER_PAPER`.
+
 ## Error responses
 
 - `400`: invalid filename or empty upload body;

@@ -22,6 +22,8 @@ services:
       RETRIEVAL_LIMIT: ${RETRIEVAL_LIMIT:-10}
       MIN_RETRIEVAL_SCORE: ${MIN_RETRIEVAL_SCORE:-0.40}
       LEXICAL_WEIGHT: ${LEXICAL_WEIGHT:-0.50}
+      AGENT_COMPARISON_CHUNKS_PER_PAPER: ${AGENT_COMPARISON_CHUNKS_PER_PAPER:-3}
+      AGENT_SUMMARY_CHUNKS_PER_PAPER: ${AGENT_SUMMARY_CHUNKS_PER_PAPER:-2}
       HF_HOME: /root/.cache/huggingface
     volumes:
       - huggingface_cache:/root/.cache/huggingface

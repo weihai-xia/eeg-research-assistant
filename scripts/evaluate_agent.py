@@ -98,6 +98,7 @@ def evaluate_case(
         "citation_support_ok": citation_ok,
         "actual_documents": sorted(actual_documents),
         "answer": answer_result["answer"] if answer_result else None,
+        "generation_trace": answer_result["generation_trace"] if answer_result else None,
     }
 
 
@@ -122,7 +123,12 @@ def main() -> None:
         default_limit=settings.retrieval_limit,
         metadata_store=metadata,
     )
-    workflow = build_workflow(tools=tools, metadata=metadata)
+    workflow = build_workflow(
+        tools=tools,
+        metadata=metadata,
+        comparison_chunks_per_paper=settings.agent_comparison_chunks_per_paper,
+        summary_chunks_per_paper=settings.agent_summary_chunks_per_paper,
+    )
     answer_workflow = None
     if not args.plan_only:
         answer_workflow = AgentAnswerWorkflow(

@@ -107,6 +107,8 @@ async def lifespan(app: FastAPI):
     app.state.agent_workflow = build_workflow(
         tools=app.state.agent_tools,
         metadata=app.state.metadata_store,
+        comparison_chunks_per_paper=settings.agent_comparison_chunks_per_paper,
+        summary_chunks_per_paper=settings.agent_summary_chunks_per_paper,
     )
     app.state.agent_answer_workflow = AgentAnswerWorkflow(
         app.state.agent_workflow,

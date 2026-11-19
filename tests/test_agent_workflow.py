@@ -7,6 +7,7 @@ class FakeTools:
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, object]] = []
+        self.compare_limits: list[int] = []
 
     def search_paper_metadata(self, query: str, *, limit: int) -> list[dict[str, object]]:
         self.calls.append(("metadata", query))
@@ -31,6 +32,7 @@ class FakeTools:
 
     def compare_papers(self, question: str, names: list[str], **kwargs: object) -> dict[str, object]:
         self.calls.append(("compare", names))
+        self.compare_limits.append(int(kwargs["limit_per_paper"]))
         return {
             "question": question,
             "papers": [
@@ -112,7 +114,8 @@ def test_single_question_uses_metadata_then_evidence() -> None:
 
 
 def test_two_named_papers_use_fixed_quota_comparison() -> None:
-    run = make_workflow().run("Compare HEEGNet and LATTE", limit=6)
+    bounded_workflow = make_workflow()
+    run = bounded_workflow.run("Compare HEEGNet and LATTE", limit=6)
 
     assert run["route"]["mode"] == "multi_hop"
     assert [paper["document"] for paper in run["comparison"]["papers"]] == [
@@ -121,6 +124,7 @@ def test_two_named_papers_use_fixed_quota_comparison() -> None:
     ]
     assert run["evidence"] is None
     assert run["steps"] == ["compare_papers: fixed per-paper quota", "route complete"]
+    assert bounded_workflow.tools.compare_limits == [3]
 
 
 def test_empty_question_is_rejected() -> None:
@@ -156,6 +160,8 @@ def test_answer_workflow_repairs_an_uncited_draft_once() -> None:
     assert result["insufficient_evidence"] is False
     assert result["repair_attempted"] is True
     assert provider.repair_calls == 1
+    assert result["generation_trace"]["initial_validation_failures"]
+    assert result["generation_trace"]["repaired_draft"]
 
 
 def test_answer_workflow_uses_per_paper_evidence_for_comparison() -> None:
