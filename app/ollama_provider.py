@@ -48,6 +48,21 @@ state that document-specific mechanism with its Evidence label."""
         )
         return self._chat(system_prompt=system_prompt, user_prompt=user_prompt)
 
+    def answer_related_mechanism(self, *, question: str, document: str, context: str) -> str:
+        """Extract cited fallback evidence for a paper in a limited comparison."""
+        system_prompt = """You extract one related method detail from one EEG paper.
+The requested comparison dimension was not directly supported. State one method,
+architecture, attention, representation, or adaptation mechanism that the
+supplied evidence directly supports. Return exactly one bullet with a valid
+Evidence label. Do not claim that the paper lacks a method, does not discuss a
+concept, or cannot be compared. If no related mechanism is supported, return
+exactly: Evidence is insufficient for the requested aspect."""
+        user_prompt = (
+            f"Document: {document}\nQuestion: {question}\n\n"
+            f"Evidence from this document only:\n{context}"
+        )
+        return self._chat(system_prompt=system_prompt, user_prompt=user_prompt)
+
     def synthesize_multi_hop(self, *, question: str, source_notes: str) -> str:
         """Compose a comparison from already grounded per-source notes."""
         system_prompt = """You synthesize a multi-paper EEG answer from grounded source notes.
@@ -77,8 +92,11 @@ Sources:
 
 If any required source note says evidence is insufficient, state that limitation
 in its bullet without an Evidence label. Never write placeholder labels such as
-`[Evidence N]` or `[Evidence M]`. Do not claim that all papers solve the same
-task unless the notes say so."""
+`[Evidence N]` or `[Evidence M]`, and never use label ranges such as
+`[Evidence 2-4]` or `[Evidence 2–4]`; write each label separately. If a source
+note contains `Comparison limitation:`, copy that exact limitation into the
+Limitations section without turning it into a factual claim. Do not claim that
+all papers solve the same task unless the notes say so."""
         user_prompt = f"Question: {question}\n\nGrounded source notes:\n{source_notes}"
         return self._chat(system_prompt=system_prompt, user_prompt=user_prompt)
 

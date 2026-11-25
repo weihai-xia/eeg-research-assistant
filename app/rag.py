@@ -22,6 +22,7 @@ _INSUFFICIENT_RE = re.compile(
     re.IGNORECASE,
 )
 _EVIDENCE_LABEL_RE = re.compile(r"\[Evidence\s+(\d+)\]", re.IGNORECASE)
+_EVIDENCE_RANGE_RE = re.compile(r"\[Evidence\s+(\d+)\s*[-–—]\s*(\d+)\]", re.IGNORECASE)
 _EVIDENCE_PLACEHOLDER_RE = re.compile(r"\s*\[Evidence\s+[A-Za-z]+\]", re.IGNORECASE)
 _CORRECTED_ANSWER_RE = re.compile(r"(?:^|\n)Corrected Answer:\s*", re.IGNORECASE)
 _TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
@@ -43,6 +44,7 @@ _NON_CLAIM_PREFIXES = (
     "none established from the evidence",
     "none identified",
     "evidence is insufficient",
+    "comparison limitation:",
 )
 
 
@@ -50,6 +52,17 @@ def answer_declines(answer: str) -> bool:
     """Detect a whole-answer refusal, not a local multi-source limitation."""
     first_content = next((line.strip() for line in answer.splitlines() if line.strip()), "")
     return bool(_INSUFFICIENT_RE.search(first_content))
+
+
+def expand_evidence_ranges(answer: str) -> str:
+    """Expand a model-written Evidence range into individual valid labels."""
+    def replacement(match: re.Match[str]) -> str:
+        start, end = (int(match.group(1)), int(match.group(2)))
+        if end < start or end - start > 9:
+            return match.group(0)
+        return " ".join(f"[Evidence {index}]" for index in range(start, end + 1))
+
+    return _EVIDENCE_RANGE_RE.sub(replacement, answer)
 
 
 def _claim_terms(text: str) -> set[str]:
@@ -259,6 +272,28 @@ def _source_answer(
     )
 
 
+def _source_related_mechanism(
+    provider: AnswerProvider,
+    *,
+    question: str,
+    document: str,
+    sources: list[SearchResult],
+) -> str:
+    """Extract one cited method detail when a comparison dimension is absent."""
+    context = format_evidence(sources)
+    method = getattr(provider, "answer_related_mechanism", None)
+    if callable(method):
+        return method(question=question, document=document, context=context)
+    return provider.answer(
+        question=(
+            f"For {document} only, the requested comparison dimension may be unavailable. "
+            "State one directly supported related method or mechanism with an Evidence label: "
+            f"{question}"
+        ),
+        context=context,
+    )
+
+
 def _synthesize_multi_hop_answer(
     provider: AnswerProvider,
     *,
@@ -461,6 +496,7 @@ class RAGService:
             answer = self._answer_multi_hop(question, sources)
         else:
             answer = self.provider.answer(question=question, context=context)
+        answer = expand_evidence_ranges(answer)
         # A refusal is allowed without citations. Remove model placeholder
         # labels so an honest refusal never presents fake-looking references.
         if answer_declines(answer):
@@ -476,6 +512,7 @@ class RAGService:
                 draft=answer,
                 failures=failures,
             )
+            answer = expand_evidence_ranges(answer)
         validation_ok = validate_answer_citations(answer, sources)
         if decision.mode in {"multi_hop", "multi_summary"}:
             validation_ok = validation_ok and not _multi_hop_source_failures(answer, sources)

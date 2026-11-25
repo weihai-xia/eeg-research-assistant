@@ -4,6 +4,7 @@ from app.rag import (
     _repair_answer_once,
     answer_declines,
     citation_support_details,
+    expand_evidence_ranges,
     format_evidence,
     format_grouped_evidence,
     validate_answer_citations,
@@ -187,6 +188,12 @@ def test_model_decline_is_reflected_in_api_state() -> None:
 def test_answer_declines_detects_explicit_refusal_only() -> None:
     assert answer_declines("The evidence is insufficient to determine this.")
     assert not answer_declines("The evidence supports this conclusion [Evidence 1].")
+
+
+def test_evidence_range_expansion_creates_individual_labels() -> None:
+    assert expand_evidence_ranges("Claim [Evidence 4–6].") == (
+        "Claim [Evidence 4] [Evidence 5] [Evidence 6]."
+    )
 
 
 def test_citation_validation_requires_in_range_evidence_labels() -> None:

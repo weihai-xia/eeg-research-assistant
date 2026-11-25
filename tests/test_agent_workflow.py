@@ -15,16 +15,17 @@ class FakeTools:
 
     def retrieve_evidence(self, query: str, **kwargs: object) -> dict[str, object]:
         self.calls.append(("evidence", kwargs.get("document_name")))
+        document = str(kwargs.get("document_name") or "heegnet.pdf")
         return {
             "query": query,
             "limit": kwargs.get("limit"),
             "evidence": [
                 {
-                    "document": str(kwargs.get("document_name") or "heegnet.pdf"),
+                    "document": document,
                     "page": 2,
                     "chunk_id": "chunk-1",
                     "score": 0.8,
-                            "text": "HEEGNet uses domain alignment.",
+                    "text": f"{document} uses domain alignment.",
                 }
             ],
             "timings": {"total_ms": 1.0},
@@ -88,6 +89,16 @@ class PartialSummaryProvider(FakeProvider):
         if "heegnet" in document.lower():
             return f"Source: {document}\n- Evidence is insufficient for the requested aspect."
         return super().answer_source(question=question, document=document, context=context)
+
+
+class LimitedComparisonProvider(FakeProvider):
+    def answer_source(self, *, question: str, document: str, context: str) -> str:
+        if "latte" in document.lower():
+            return "Evidence is insufficient for the requested aspect."
+        return "- HEEGNet uses domain alignment [Evidence 1]."
+
+    def answer_related_mechanism(self, *, question: str, document: str, context: str) -> str:
+        return "- LATTE uses domain alignment [Evidence 1]."
 
 
 def make_workflow() -> ConstrainedAgentWorkflow:
@@ -186,3 +197,18 @@ def test_summary_keeps_partial_results_when_one_source_declines() -> None:
     assert result["insufficient_evidence"] is False
     assert result["partial_evidence"] is True
     assert result["unsupported_documents"] == ["heegnet.pdf"]
+
+
+def test_comparison_keeps_related_evidence_when_one_dimension_is_limited() -> None:
+    answer_workflow = AgentAnswerWorkflow(
+        make_workflow(),
+        LimitedComparisonProvider("unused"),
+        min_retrieval_score=0.4,
+    )
+
+    result = answer_workflow.answer("Compare HEEGNet and LATTE", limit=6)
+
+    assert result["insufficient_evidence"] is False
+    assert result["citation_validated"] is True
+    assert result["limited_documents"] == ["latte-hyperbolic.pdf"]
+    assert "Comparison limitation:" in result["answer"]
