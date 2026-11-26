@@ -223,6 +223,15 @@ The five-case Agent evaluation on 2026-11-26 passed 5/5 with real Ollama generat
 See `data/eval/agent_langgraph_20261126.jsonl` for individual answers and
 `data/eval/agent_langgraph_20261126_summary.jsonl` for aggregate metrics.
 
+An expanded 11-case Agent evaluation on 2026-11-26 passed 9/11 with real Ollama
+generation. Route choice, tool policy, document scope, source coverage, and loop
+safety were 11/11. Two answers were withheld after citation repair:
+`agent_single_heegnet_test_time` included a citation-meta statement that the
+validator could not ground, and `agent_compare_heegnet_hybra` repeated an
+uncited limitation claim. The evaluation checks refusal behavior and citation
+validation; it does not independently grade answer semantics. Every case has a
+saved `graph_trace` in `data/eval/agent_expanded_answers_20261126.jsonl`.
+
 Requests missing evidence for a named paper currently finish with an explicit refusal.
 Human review and persistent checkpoints are deferred until a user-facing review decision
 is added; routine read-only questions do not require pause or resume.
