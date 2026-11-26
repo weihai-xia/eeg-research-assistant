@@ -99,6 +99,7 @@ def evaluate_case(
         "actual_documents": sorted(actual_documents),
         "answer": answer_result["answer"] if answer_result else None,
         "generation_trace": answer_result["generation_trace"] if answer_result else None,
+        "graph_trace": answer_result["graph_trace"] if answer_result else trace.get("graph_trace"),
     }
 
 

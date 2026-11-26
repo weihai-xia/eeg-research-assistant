@@ -164,8 +164,7 @@ Milestone 6 begins with deterministic tools in [`app/agent_tools.py`](app/agent_
 - `retrieve_evidence`: evidence text plus retrieval timings;
 - `compare_papers`: fixed evidence quota per requested paper.
 
-These tools do not call Ollama or mutate Qdrant, so they can be tested independently before a
-LangGraph agent is introduced. Their JSON contract and wiring example are documented in
+These tools do not call Ollama or mutate Qdrant, so they can be tested independently. Their JSON contract and wiring example are documented in
 [`docs/AGENT_TOOLS.md`](docs/AGENT_TOOLS.md).
 
 Paper-level metadata is available through [`app/metadata.py`](app/metadata.py). It loads the
@@ -178,8 +177,55 @@ route and tool trace without generating an answer, which makes routing and evide
 auditable before adding an LLM generation node. See [`docs/AGENT_TOOLS.md`](docs/AGENT_TOOLS.md).
 
 `POST /agent/answer` runs the same bounded route, sends its evidence to Ollama, and applies the
-existing citation support validator with at most one repair retry. `/ask` remains the simpler
+existing citation support validator with at most one repair retry. LangGraph orchestrates the
+route, probe, paper resolution, single-paper or comparison retrieval, generation, validation,
+optional repair, and final response nodes with explicit conditional edges. `/ask` remains the simpler
 direct RAG endpoint.
+
+```mermaid
+flowchart LR
+    Q[Question] --> R[Route]
+    R -->|ambiguous| P[Probe]
+    R --> D[Resolve papers]
+    P -->|multi source| D
+    P -->|single source| C[Complete plan]
+    D -->|one paper| S[Single-paper retrieval]
+    D -->|multiple papers| M[Per-paper comparison retrieval]
+    S --> C
+    M --> C
+    C --> E{Enough evidence?}
+    E -->|no| F[Finish with refusal]
+    E -->|yes| G[Generate]
+    G --> V{Citation validation}
+    V -->|pass| F
+    V -->|fail| X[Repair once]
+    X --> F
+```
+
+Both Agent endpoints include a `graph_trace` containing node names, elapsed milliseconds,
+the selected route, evidence counts, citation validation failures, and whether repair ran.
+For example, a two-paper comparison follows `route → resolve_papers → compare_papers →
+complete → retrieve → generate → validate → finish` when its first draft passes validation.
+Node durations vary with the local Qdrant and Ollama services.
+
+One measured `/agent/plan` comparison trace (HEEGNet versus LATTE) returned:
+
+```json
+[
+  {"node": "route", "elapsed_ms": 1.06, "route": "multi_hop"},
+  {"node": "resolve_papers", "elapsed_ms": 271.14, "route": "multi_hop"},
+  {"node": "compare_papers", "elapsed_ms": 592.81, "evidence_count": 6},
+  {"node": "complete", "elapsed_ms": 0.29, "evidence_count": 6}
+]
+```
+
+The five-case Agent evaluation on 2026-11-26 passed 5/5 with real Ollama generation.
+See `data/eval/agent_langgraph_20261126.jsonl` for individual answers and
+`data/eval/agent_langgraph_20261126_summary.jsonl` for aggregate metrics.
+
+Requests missing evidence for a named paper currently finish with an explicit refusal.
+Human review and persistent checkpoints are deferred until a user-facing review decision
+is added; routine read-only questions do not require pause or resume.
 
 Run the Agent-specific evaluation set with:
 
@@ -418,4 +464,4 @@ results: vector search always returns nearest chunks, even when no chunk is genu
   semantic retrieval, BM25 hybrid retrieval, reciprocal-rank fusion, lexical reranking, local
   Ollama generation, backend-derived citations, FastAPI, document management, batch indexing,
   chunk/embedding comparisons, and systematic evaluation tooling.
-- Deferred: agent workflows and MCP integration.
+- Deferred: MCP integration and dedicated structured experiment-result tools.

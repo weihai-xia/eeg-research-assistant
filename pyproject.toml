@@ -5,6 +5,7 @@ description = "A citation-preserving semantic search MVP for EEG research papers
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "langgraph>=1.0,<2",
   "fastapi>=0.115,<1",
   "httpx>=0.28,<1",
   "pymupdf>=1.26,<2",

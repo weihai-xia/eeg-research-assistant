@@ -2,7 +2,10 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from time import perf_counter
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
 
 from app.agent_tools import ResearchTools
 from app.metadata import PaperMetadataStore
@@ -33,6 +36,33 @@ _COMPARISON_HEADINGS = (
     "Limitations / insufficient evidence:",
     "Sources:",
 )
+
+
+def _execute_with_trace(graph: Any, initial: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Capture node completions without sharing mutable trace state between requests."""
+    state = dict(initial)
+    events: list[dict[str, Any]] = []
+    started = perf_counter()
+    for update in graph.stream(initial, stream_mode="updates"):
+        node, changes = next(iter(update.items()))
+        state.update(changes or {})
+        event: dict[str, Any] = {"node": node, "elapsed_ms": round((perf_counter() - started) * 1000, 2)}
+        if node in {"route", "probe", "resolve_papers"} and "decision" in state:
+            event["route"] = state["decision"].mode
+        if node in {"compare_papers", "single_paper", "complete"} and "trace" in state:
+            trace = state["trace"]
+            if isinstance(trace, AgentRun):
+                event["evidence_count"] = (
+                    sum(len(paper.get("evidence", [])) for paper in trace.comparison["papers"])
+                    if trace.comparison else len((trace.evidence or {}).get("evidence", []))
+                )
+        if node in {"validate", "repair"}:
+            event["validation_failures"] = state.get("final_failures", [])
+        if node == "finish":
+            event["repair_attempted"] = state.get("repair_attempted", False)
+        events.append(event)
+        started = perf_counter()
+    return state, events
 
 
 def _comparison_template_failures(answer: str) -> list[str]:
@@ -66,6 +96,41 @@ class AgentRun:
         }
 
 
+class AnswerState(TypedDict, total=False):
+    """State passed between the bounded LangGraph answer nodes."""
+
+    question: str
+    limit: int | None
+    document_name: str | None
+    retrieval_mode: str
+    trace: dict[str, Any]
+    sources: list[SearchResult]
+    context: str
+    route_mode: str
+    draft: str
+    initial_draft: str
+    failures: list[str]
+    final_failures: list[str]
+    repair_attempted: bool
+    repaired_draft: str | None
+    unsupported_documents: list[str]
+    limited_documents: list[str]
+    fallback_retrieval_documents: list[str]
+    payload: dict[str, Any]
+
+
+class PlanState(TypedDict, total=False):
+    question: str
+    limit: int | None
+    document_name: str | None
+    retrieval_mode: str
+    trace: AgentRun
+    decision: RouteDecision
+    effective_limit: int
+    requested: list[str]
+    probe_stayed_single: bool
+
+
 class ConstrainedAgentWorkflow:
     """Route to a small fixed set of tools with no open-ended agent loop.
 
@@ -86,6 +151,35 @@ class ConstrainedAgentWorkflow:
         self.metadata = metadata
         self.comparison_chunks_per_paper = comparison_chunks_per_paper
         self.summary_chunks_per_paper = summary_chunks_per_paper
+        builder = StateGraph(PlanState)
+        for name, node in (
+            ("route", self._route),
+            ("probe", self._probe),
+            ("resolve_papers", self._resolve_papers),
+            ("compare_papers", self._compare),
+            ("single_paper", self._single),
+            ("complete", self._complete),
+        ):
+            builder.add_node(name, node)
+        builder.add_edge(START, "route")
+        builder.add_conditional_edges(
+            "route", lambda state: "probe" if state["decision"].mode == "probe"
+            and state.get("document_name") is None else "resolve_papers",
+        )
+        builder.add_conditional_edges(
+            "probe", lambda state: "complete" if state["probe_stayed_single"]
+            else "resolve_papers",
+        )
+        builder.add_conditional_edges(
+            "resolve_papers", lambda state: "compare_papers"
+            if state["decision"].mode in {"multi_hop", "multi_summary"}
+            and state.get("document_name") is None and len(state["requested"]) >= 2
+            else "single_paper",
+        )
+        builder.add_edge("compare_papers", "complete")
+        builder.add_edge("single_paper", "complete")
+        builder.add_edge("complete", END)
+        self.graph = builder.compile()
 
     def _catalog(self) -> list[str]:
         metadata_names = [record.document for record in self.metadata.all()]
@@ -103,75 +197,85 @@ class ConstrainedAgentWorkflow:
         catalog = self._catalog()
         return [item.document_name for item in resolve_requested_papers(question, catalog)]
 
-    def run(
-        self,
-        question: str,
-        *,
-        limit: int | None = None,
-        document_name: str | None = None,
-        retrieval_mode: str = "auto",
-    ) -> dict[str, Any]:
-        """Execute at most one route and one bounded probe promotion."""
-        if not question.strip():
-            raise ValueError("question must not be empty")
-        decision = route_query(question, forced_mode=retrieval_mode)
-        trace = AgentRun(question=question, route=decision)
-        effective_limit = limit or self.tools.default_limit
+    def _route(self, state: PlanState) -> dict[str, Any]:
+        decision = route_query(state["question"], forced_mode=state["retrieval_mode"])
+        return {"decision": decision, "trace": AgentRun(state["question"], decision),
+                "effective_limit": state.get("limit") or self.tools.default_limit}
 
-        if decision.mode == "single" and document_name is None:
-            requested = self._requested_documents(question)
-            if len(requested) == 1:
+    def _probe(self, state: PlanState) -> dict[str, Any]:
+        trace = state["trace"]
+        trace.steps.append("search_papers: probe")
+        probe = self.tools.retrieve_evidence(state["question"], limit=state["effective_limit"])
+        trace.evidence = probe
+        decision = state["decision"]
+        promoted = likely_multi_source(
+            state["question"], len({item["document"] for item in probe["evidence"]})
+        )
+        trace.route = RouteDecision(
+            "multi_hop" if promoted else "single",
+            0.70 if promoted else 0.60,
+            decision.reasons + (("probe promoted",) if promoted else ("probe stayed single",)),
+        )
+        if not promoted:
+            trace.steps.append("route complete")
+        return {"trace": trace, "decision": trace.route, "probe_stayed_single": not promoted}
+
+    def _resolve_papers(self, state: PlanState) -> dict[str, Any]:
+        decision = state["decision"]
+        document_name = state.get("document_name")
+        requested: list[str] = []
+        if document_name is None and decision.mode in {"single", "multi_hop", "multi_summary"}:
+            requested = self._requested_documents(state["question"])
+            if decision.mode == "single" and len(requested) == 1:
                 document_name = requested[0]
+        return {"requested": requested, "document_name": document_name}
 
-        if decision.mode == "probe" and document_name is None:
-            trace.steps.append("search_papers: probe")
-            probe = self.tools.retrieve_evidence(question, limit=effective_limit)
-            trace.evidence = probe
-            document_count = len({item["document"] for item in probe["evidence"]})
-            if likely_multi_source(question, document_count):
-                decision = RouteDecision(
-                    "multi_hop",
-                    0.70,
-                    decision.reasons + ("probe promoted",),
-                )
-                trace.route = decision
-            else:
-                trace.route = RouteDecision(
-                    "single",
-                    0.60,
-                    decision.reasons + ("probe stayed single",),
-                )
-                trace.steps.append("route complete")
-                return trace.to_dict()
+    def _compare(self, state: PlanState) -> dict[str, Any]:
+        trace = state["trace"]
+        requested = state["requested"]
+        decision = state["decision"]
+        configured_quota = (
+            self.comparison_chunks_per_paper if decision.mode == "multi_hop"
+            else self.summary_chunks_per_paper
+        )
+        trace.steps.append("compare_papers: fixed per-paper quota")
+        trace.comparison = self.tools.compare_papers(
+            state["question"], requested,
+            limit_per_paper=min(configured_quota, max(1, state["effective_limit"] // len(requested))),
+        )
+        trace.evidence = None
+        return {"trace": trace}
 
-        if decision.mode in {"multi_hop", "multi_summary"} and document_name is None:
-            requested = self._requested_documents(question)
-            if len(requested) >= 2:
-                configured_quota = (
-                    self.comparison_chunks_per_paper
-                    if decision.mode == "multi_hop"
-                    else self.summary_chunks_per_paper
-                )
-                trace.steps.append("compare_papers: fixed per-paper quota")
-                trace.comparison = self.tools.compare_papers(
-                    question,
-                    requested,
-                    limit_per_paper=min(configured_quota, max(1, effective_limit // len(requested))),
-                )
-                trace.evidence = None
-                trace.steps.append("route complete")
-                return trace.to_dict()
-
+    def _single(self, state: PlanState) -> dict[str, Any]:
+        trace = state["trace"]
         trace.steps.append("search_paper_metadata: candidate context")
-        trace.metadata_candidates = self.tools.search_paper_metadata(question, limit=10)
+        trace.metadata_candidates = self.tools.search_paper_metadata(state["question"], limit=10)
         trace.steps.append("retrieve_evidence: single source")
         trace.evidence = self.tools.retrieve_evidence(
-            question,
-            limit=effective_limit,
-            document_name=document_name,
+            state["question"], limit=state["effective_limit"],
+            document_name=state.get("document_name"),
         )
-        trace.steps.append("route complete")
-        return trace.to_dict()
+        return {"trace": trace}
+
+    @staticmethod
+    def _complete(state: PlanState) -> dict[str, Any]:
+        trace = state["trace"]
+        if not state.get("probe_stayed_single"):
+            trace.steps.append("route complete")
+        return {"trace": trace}
+
+    def run(
+        self, question: str, *, limit: int | None = None,
+        document_name: str | None = None, retrieval_mode: str = "auto",
+    ) -> dict[str, Any]:
+        """Route and retrieve through a bounded LangGraph plan."""
+        if not question.strip():
+            raise ValueError("question must not be empty")
+        state, events = _execute_with_trace(self.graph, {
+            "question": question, "limit": limit,
+            "document_name": document_name, "retrieval_mode": retrieval_mode,
+        })
+        return {**state["trace"].to_dict(), "graph_trace": events}
 
 
 def build_workflow(
@@ -203,6 +307,30 @@ class AgentAnswerWorkflow:
         self.workflow = workflow
         self.provider = provider
         self.min_retrieval_score = min_retrieval_score
+        builder = StateGraph(AnswerState)
+        for name, node in (
+            ("retrieve", self._retrieve),
+            ("generate", self._generate),
+            ("validate", self._validate),
+            ("repair", self._repair),
+            ("finish", self._finish),
+        ):
+            builder.add_node(name, node)
+        builder.add_edge(START, "retrieve")
+        builder.add_conditional_edges(
+            "retrieve",
+            lambda state: "finish" if state.get("payload") else "generate",
+            {"finish": "finish", "generate": "generate"},
+        )
+        builder.add_edge("generate", "validate")
+        builder.add_conditional_edges(
+            "validate",
+            lambda state: "repair" if state["failures"] else "finish",
+            {"repair": "repair", "finish": "finish"},
+        )
+        builder.add_edge("repair", "finish")
+        builder.add_edge("finish", END)
+        self.graph = builder.compile()
 
     @staticmethod
     def _sources_from_trace(trace: dict[str, Any]) -> list[SearchResult]:
@@ -379,20 +507,13 @@ class AgentAnswerWorkflow:
             )
         return failures
 
-    def answer(
-        self,
-        question: str,
-        *,
-        limit: int | None = None,
-        document_name: str | None = None,
-        retrieval_mode: str = "auto",
-    ) -> dict[str, Any]:
-        """Run retrieval, generate, validate, and repair at most once."""
+    def _retrieve(self, state: AnswerState) -> dict[str, Any]:
+        question = state["question"]
         trace = self.workflow.run(
             question,
-            limit=limit,
-            document_name=document_name,
-            retrieval_mode=retrieval_mode,
+            limit=state.get("limit"),
+            document_name=state.get("document_name"),
+            retrieval_mode=state["retrieval_mode"],
         )
         sources = self._sources_from_trace(trace)
         route_mode = str(trace["route"]["mode"])
@@ -407,15 +528,32 @@ class AgentAnswerWorkflow:
                 sources=sources,
                 insufficient_evidence=True,
             )
-            return self._result_payload(trace, result, repair_attempted=False, citation_validated=True)
+            return {
+                "trace": trace,
+                "sources": sources,
+                "payload": self._result_payload(
+                    trace, result, repair_attempted=False, citation_validated=True
+                ),
+            }
         if not sources or max(source.relevance_score for source in sources) < self.min_retrieval_score:
             result = RAGAnswer(
                 answer="The retrieved evidence is insufficient to answer this question.",
                 sources=sources,
                 insufficient_evidence=True,
             )
-            return self._result_payload(trace, result, repair_attempted=False, citation_validated=True)
+            return {
+                "trace": trace,
+                "sources": sources,
+                "payload": self._result_payload(
+                    trace, result, repair_attempted=False, citation_validated=True
+                ),
+            }
+        return {"trace": trace, "sources": sources, "route_mode": route_mode}
 
+    def _generate(self, state: AnswerState) -> dict[str, Any]:
+        question = state["question"]
+        sources = state["sources"]
+        route_mode = state["route_mode"]
         context = format_grouped_evidence(sources) if route_mode == "multi_hop" else format_evidence(sources)
         unsupported_documents: list[str] = []
         limited_documents: list[str] = []
@@ -432,21 +570,44 @@ class AgentAnswerWorkflow:
         else:
             draft = self.provider.answer(question=question, context=context)
         draft = expand_evidence_ranges(draft)
-        initial_draft = draft
+        return {
+            "sources": sources,
+            "context": context,
+            "draft": draft,
+            "initial_draft": draft,
+            "unsupported_documents": unsupported_documents,
+            "limited_documents": limited_documents,
+            "fallback_retrieval_documents": fallback_retrieval_documents,
+        }
+
+    def _validate(self, state: AnswerState) -> dict[str, Any]:
+        draft = state["draft"]
+        sources = state["sources"]
+        route_mode = state["route_mode"]
         failures = self._validation_failures(draft, sources, route_mode=route_mode)
-        repair_attempted = bool(failures)
-        repaired_draft: str | None = None
-        if failures:
-            draft = _repair_answer_once(
+        return {"failures": failures, "final_failures": failures, "repair_attempted": bool(failures)}
+
+    def _repair(self, state: AnswerState) -> dict[str, Any]:
+        draft = expand_evidence_ranges(
+            _repair_answer_once(
                 self.provider,
-                question=question,
-                context=context,
-                draft=draft,
-                failures=failures,
+                question=state["question"],
+                context=state["context"],
+                draft=state["draft"],
+                failures=state["failures"],
             )
-            draft = expand_evidence_ranges(draft)
-            repaired_draft = draft
-        final_failures = self._validation_failures(draft, sources, route_mode=route_mode)
+        )
+        final_failures = self._validation_failures(
+            draft, state["sources"], route_mode=state["route_mode"]
+        )
+        return {"draft": draft, "repaired_draft": draft, "final_failures": final_failures}
+
+    def _finish(self, state: AnswerState) -> dict[str, Any]:
+        if "payload" in state:
+            return {}
+        trace = state["trace"]
+        sources = state["sources"]
+        final_failures = state["final_failures"]
         valid = not final_failures
         if not valid:
             result = RAGAnswer(
@@ -459,26 +620,47 @@ class AgentAnswerWorkflow:
             )
         else:
             result = RAGAnswer(
-                answer=draft,
+                answer=state["draft"],
                 sources=sources,
                 insufficient_evidence=False,
             )
-        return self._result_payload(
+        payload = self._result_payload(
             trace,
             result,
-            repair_attempted=repair_attempted,
+            repair_attempted=state["repair_attempted"],
             citation_validated=valid,
-            partial_evidence=bool(unsupported_documents),
-            unsupported_documents=unsupported_documents,
-            limited_documents=limited_documents,
+            partial_evidence=bool(state["unsupported_documents"]),
+            unsupported_documents=state["unsupported_documents"],
+            limited_documents=state["limited_documents"],
             generation_trace={
-                "initial_draft": initial_draft,
-                "initial_validation_failures": failures,
-                "repaired_draft": repaired_draft,
+                "initial_draft": state["initial_draft"],
+                "initial_validation_failures": state["failures"],
+                "repaired_draft": state.get("repaired_draft"),
                 "final_validation_failures": final_failures,
-                "fallback_retrieval_documents": fallback_retrieval_documents,
+                "fallback_retrieval_documents": state["fallback_retrieval_documents"],
             },
         )
+        return {"payload": payload}
+
+    def answer(
+        self,
+        question: str,
+        *,
+        limit: int | None = None,
+        document_name: str | None = None,
+        retrieval_mode: str = "auto",
+    ) -> dict[str, Any]:
+        """Run the bounded retrieval, generation, validation and repair graph."""
+        state, events = _execute_with_trace(
+            self.graph,
+            {
+                "question": question,
+                "limit": limit,
+                "document_name": document_name,
+                "retrieval_mode": retrieval_mode,
+            },
+        )
+        return {**state["payload"], "graph_trace": state["trace"]["graph_trace"] + events}
 
     @staticmethod
     def _result_payload(

@@ -175,6 +175,36 @@ def test_answer_workflow_repairs_an_uncited_draft_once() -> None:
     assert result["generation_trace"]["repaired_draft"]
 
 
+def test_langgraph_repair_branch_runs_once() -> None:
+    workflow = AgentAnswerWorkflow(
+        make_workflow(),
+        FakeProvider("The paper uses a decoder without a citation."),
+        min_retrieval_score=0.4,
+    )
+    nodes = [
+        next(iter(update))
+        for update in workflow.graph.stream(
+            {"question": "What is domain alignment?", "retrieval_mode": "single"},
+            stream_mode="updates",
+        )
+    ]
+    assert nodes == ["retrieve", "generate", "validate", "repair", "finish"]
+
+
+def test_langgraph_insufficient_evidence_skips_generation() -> None:
+    workflow = AgentAnswerWorkflow(
+        make_workflow(), FakeProvider("unused"), min_retrieval_score=0.95
+    )
+    nodes = [
+        next(iter(update))
+        for update in workflow.graph.stream(
+            {"question": "What is domain alignment?", "retrieval_mode": "single"},
+            stream_mode="updates",
+        )
+    ]
+    assert nodes == ["retrieve", "finish"]
+
+
 def test_answer_workflow_uses_per_paper_evidence_for_comparison() -> None:
     answer_workflow = AgentAnswerWorkflow(make_workflow(), FakeProvider("unused"), min_retrieval_score=0.4)
 
