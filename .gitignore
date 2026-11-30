@@ -6,3 +6,4 @@ __pycache__/
 data/qdrant/
 data/papers/*.pdf
 !data/papers/.gitkeep
+dist/

@@ -156,6 +156,26 @@ multilingual retrieval model.
    Deployment notes, environment variables, persistent-volume behavior, and the production
    checklist are documented in [`docs/API.md`](docs/API.md).
 
+## Static demo page
+
+The frontend demo in [`demo/`](demo/) displays five precomputed, verified Agent
+evaluation results from [`data/demo/examples.json`](data/demo/examples.json). It
+includes question selection, the recorded answer, clickable Evidence citations,
+expandable PDF passages, and a compact RAG/Agent workflow diagram. It is a
+static page: visitors cannot submit new questions, and the deployed page needs
+no API, Qdrant, or Ollama service.
+
+Build and preview it locally:
+
+```bash
+python3 -m scripts.build_demo_site
+python3 -m http.server 8765 --directory dist
+```
+
+Open <http://localhost:8765>. The `dist/` directory contains only the page
+assets and a copy of the curated JSON; it can be published by a static hosting
+service. Run the build command again after updating the source page or examples.
+
 ## Local MCP server
 
 The read-only MCP server exposes `search_papers`, `get_paper_metadata`,
