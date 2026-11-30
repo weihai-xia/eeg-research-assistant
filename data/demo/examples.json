@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "notice": "Precomputed examples from a real evaluation run; this static demo does not answer new questions.",
+  "answer_source": "data/eval/agent_expanded_answers_20261126.jsonl",
+  "question_source": "data/eval/agent_qa_set.jsonl",
+  "evidence_verified_at_utc": "2026-11-30T10:23:01.396631+00:00",
+  "examples": [
+    {
+      "id": "agent_single_heegnet",
+      "kind": "single_paper",
+      "question": "What is HHSW in HEEGNet?",
+      "answer": "HHSW stands for Hyperbolic Horospherical Sliced-Wasserstein. In HEEGNet, it is used as the discrepancy metric to align domain-specific EEG embeddings with a standard hyperbolic Gaussian distribution during the second stage of the domain adaptation strategy [Evidence 2]. This alignment is performed to minimize the difference between source domain distributions and the standard hyperbolic Gaussian, enabling effective domain-invariant representation learning [Evidence 9]. The HHSW loss is part of the training objective and is used in conjunction with a hyperparameter that is set to 0.01 for emotion and 0.5 for other datasets [Evidence 1].",
+      "route": "single",
+      "precomputed": true,
+      "evidence": [
+        {
+          "label": "Evidence 1",
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 8,
+          "chunk_id": "fb318ce2-b46b-51e2-a094-01534bb10db6",
+          "text": "t + EA) in our evaluation.\nHEEGNet. We parametrize h = gψ ◦mϕ ◦fθ as a neural network and learn the entire model in\nan end-to-end fashion, and use the standard cross-entropy loss with HHSW (Eq. (9)) as the training\nobjective. The HHSW loss weight is a hyperparameter to be tuned, we set it to 0.01 for emotion and\n0.5 for other datasets in our experiments.\nFollowing Bdeir et al. (2024), we set the curvature to -1 by default and implemented the norm nor-\nmalization to assure numerical stabilization for training. Computational cost for hyperbolic opera-\ntion is briefly discussed in App. D.4. During source-free target domain adaptation, HEEGNet keeps\nthe fitted source feature extractor fθ and linear classifier gψ fixed and estimates domain-specific\nfirst- and second-order statistics by solving"
+        },
+        {
+          "label": "Evidence 2",
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 2,
+          "chunk_id": "5ac6aa5c-e2ea-5500-ab54-e75b119ce1c8",
+          "text": "Published as a conference paper at ICLR 2026\nFigure 1: Framework Overview. (a) A comparison illustrating that hyperbolic space, with its\nnegative curvature, is better suited for embedding hierarchical data than flat Euclidean space. (b)\nThe HEEGNet architecture, which employs a coarse-to-fine domain adaptation strategy, DSMDBN\n(proposed). The first stage of DSMDBN aligns domain-specific moment statistics. (c) Top-down\nview in hyperbolic space: the second stage of DSMDBN aligns each source domain distribution\nto a standard hyperbolic Gaussian distribution by minimizing the Hyperbolic Horospherical Sliced-\nWasserstein (HHSW) discrepancy.\nLearning robust representations that capture underlying task-relevant information better could re-\nduce distribution shifts and thereby improve"
+        },
+        {
+          "label": "Evidence 9",
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 3,
+          "chunk_id": "1262662b-4564-5b21-b040-b1a87e167fb5",
+          "text": "Published as a conference paper at ICLR 2026\n(Chen et al., 2025a;b). In the second stage (Fig. 1c), the aligned EEG embeddings are further\nmatched at the distribution level by minimizing the Hyperbolic Horospherical Sliced-Wasserstein\ndiscrepancy (Bonet et al., 2023) between each source domain and a standard hyperbolic Gaussian.\nDSMDBN transforms domain-specific inputs into domain-invariant outputs, enabling the extension\nto multi-source multi-target SFUDA scenarios. We demonstrate that HEEGNet obtains SotA per-\nformance on public EEG datasets encoding hierarchy, including visual evoked potentials, emotion\nrecognition, and intracranial EEG. Additionally, we further validate its performance on public EEG\nmotor imagery datasets, which are not reported to encode hierarchical information.\n2"
+        }
+      ]
+    },
+    {
+      "id": "agent_single_conformer",
+      "kind": "single_paper",
+      "question": "What are the three main components of the EEG Conformer architecture?",
+      "answer": "The three main components of the EEG Conformer architecture are the convolution module, the self-attention module, and the fully-connected classifier [Evidence 1]. This is further supported by the description in Evidence 2 and Evidence 3, which state that the overall framework consists of these three components in series [Evidence 2][Evidence 3]. Additionally, Evidence 7 confirms that the convolution module captures local features, the self-attention module captures global temporal correlations, and the combination of both leads to more discriminative representations [Evidence 7].",
+      "route": "single",
+      "precomputed": true,
+      "evidence": [
+        {
+          "label": "Evidence 1",
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 3,
+          "chunk_id": "558f5270-72de-5e73-8353-51b53012d55d",
+          "text": "ndent prior\nknowledge, we only use a few steps to pre-process the raw\nEEG data. First, band-pass ﬁltering is employed to ﬁlter out\nextraneous high and low-frequency noise. Here, we use a\n6-order Chebyshev ﬁlter to preserve task-relevant rhythms.\nThen, a Z-score standardization is performed to reduce the\nﬂuctuation and nonstationarity as\nxo = xi −μ\n√\nσ 2 ,\n(1)\nwhere xi and xo denote band-pass ﬁltered data and the output\nof standardization, respectively. μ and σ 2 represent the mean\nand variance, calculated with the training data and used\ndirectly for the test data.\nC. Network Architecture\nAs shown in Fig. 1, EEG Conformer consists of three steps\nin the end-to-end process: convolution module, self-attention\nmodule, and fully-connected classiﬁer. The input is a batch of\npre-processed EEG"
+        },
+        {
+          "label": "Evidence 2",
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 3,
+          "chunk_id": "afdd359f-45cb-5869-ad5e-b596386c5f56",
+          "text": "712\nIEEE TRANSACTIONS ON NEURAL SYSTEMS AND REHABILITATION ENGINEERING, VOL. 31, 2023\nFig. 1. The framework of Convolutional Transformer (Conformer), including a convolution module, a self-attention module, and a classiﬁer module.\nThe overall framework is depicted in Fig. 1. The archi-\ntecture comprises three components: a convolution module,\na self-attention module, and a fully-connected classiﬁer. In the\nconvolution module, taking the raw two-dimensional EEG\ntrials as the input, temporal and spatial convolutional layers\nare applied along the time dimension and electrode channel\ndimensions, respectively. Then, an average pooling layer\nis utilized to suppress noise interference while improving\ngeneralization. Secondly, the spatial-temporal representation\nobtained by the convolution module"
+        },
+        {
+          "label": "Evidence 3",
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 2,
+          "chunk_id": "7fbd075b-f3b6-5a0b-b9d7-7aaca00786f4",
+          "text": "e added for compensation [23], [24]. And there is no\ndetailed analysis and visualization to clarify how Transformer\nworks for EEG decoding. Therefore, Transformer models\nremain explored in the EEG domain and not yet capable of\nserving as end-to-end backbones for raw EEG classiﬁcation.\nTo tackle the above issues, we propose a Convolu-\ntional\nTransformer framework, named\nEEG\nConformer,\nto comprehensively exploit the advantages of both CNN\nand Transformer. The overall framework consists of three\ncomponents in series, namely, the convolution module, the\nself-attention module and the classiﬁer. In the convolution\nmodule, we ﬁrst employ temporal and spatial convolutions\nto capture local temporal and spatial features, respectively.\nAn average pooling layer is followed to slice temporal feature"
+        },
+        {
+          "label": "Evidence 7",
+          "document": "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf",
+          "page": 9,
+          "chunk_id": "7b5d30fe-7c85-552e-ac5a-2ce8d1ef35c3",
+          "text": "peciﬁc tasks. The convolution module with both temporal\nand spatial convolution layers pays attention to the low-level\nrepresentation, considering the local temporal features, while\nthe self-attention module further focuses on the long-term\ndependencies and captures the global temporal correlation.\nThus, the proposed method is capable of learning more\ndiscriminative representation compared with the existing\nCNN-based models.\nIn experiments, we can see that EEG Conformer achieves\nstate-of-the-art\nresults\non\nthree\ndatasets\nwith\ndifferent\nparadigms and data acquisitions. The ablation study presents\nthat Transformer module contributes signiﬁcantly to the\noverall model, and data augmentation helps improve training\nperformance. We also explore the effect of several key\nparameters on the model."
+        }
+      ]
+    },
+    {
+      "id": "agent_single_latte_attention",
+      "kind": "single_paper",
+      "question": "What role does Lorentz attention play in LATTE for cross-subject EEG classification?",
+      "answer": "Lorentz attention plays a key role in LAtte by capturing long-range temporal dependencies in EEG signals [Evidence 9]. It is applied after the dual-branch hyperbolic encoder, which models both a baseline component and task-relevant deviations, and operates on the embeddings derived from the EEG data [Evidence 10]. This allows the model to effectively extract temporal patterns while leveraging the geometric structure of hyperbolic space, thereby improving cross-subject generalization in EEG classification [Evidence 5].",
+      "route": "single",
+      "precomputed": true,
+      "evidence": [
+        {
+          "label": "Evidence 5",
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 1,
+          "chunk_id": "53285c7b-753b-5534-bb5b-f418b4e664af",
+          "text": "As a result, many existing approaches\nrely on subject-specific models, which fail to exploit shared structure in neural\nsignals and do not generalize to unseen subjects. To address these limitations, we\npropose LAtte, a framework that combines Lorentz attention with a hyperbolic\nInceptionTime-based encoder to improve cross-subject generalization in EEG clas-\nsification. The model explicitly decomposes EEG signals into a learned baseline\ncomponent and task-relevant deviations, enabling more structured representation\nlearning. To further improve robustness and adaptability, we incorporate subject-\nspecific low-rank adaptation (LoRA) modules at both encoder and decoder levels,\naugmented with a Lorentz boost–based LoRA mechanism and hyperbolic projec-\ntion layers to reduce overfitting in"
+        },
+        {
+          "label": "Evidence 9",
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 16,
+          "chunk_id": "c30f18e6-8ddc-5602-9797-52522811ddc7",
+          "text": "Algorithm 2 LAtte: Lorentz Attention for EEG Classification\nRequire: Dtrain = {(xeeg, xid, y1), . . . , (xeeg\nN , xid\nN, yN)}, Ln, number of epochs M\nInitialization :Watt, W shared\ndec\n, Wout, Qdec ∼U(−σ, σ)\nQproc ∼N(µ, σ)\nRproc, Rdec = 0\nfor epoch m = 1 to M do\nfor each training example (xeeg\nn , xid\nn, yn) ∈Dtrain do\nzn ←Processor(xeeg\nn , xid\nn; W shared\nproc ; Qproc, Rproc)\nzn ←HyperbolicProjection(zn; Ln)\n{Eq.8}\nzn ←Patching(zn)\n{Eq.11}\nzbase ←HyperBaselineBlock(zn; WIncMax)\n{Eq.7}\nzinc ←HyperInceptionBlock(zn)\n{Eq.7}\nzn ←zbase −zinc\nzn ←LorentzAttention(zn; Watt)\n{[Chenet al., 2022]}\nzn ←CentroidUnpatch(zn)\n{Eq.9}\nzn ←LorentzFC(zn, xid\nn; W shared\ndec\n; Qdec, Rdec)\n{Section 4.3.3}\nzn ←LB-LoRA(zn, xid\nn; W shared\ndec\n; Qdec, Rdec)\n{Section 4.2.1}\nˆyn ←LorentzPrototypeDecoder(zn;"
+        },
+        {
+          "label": "Evidence 10",
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 5,
+          "chunk_id": "7d00864f-dddc-5757-8ef4-cfcbad17ad31",
+          "text": "Wei et al. [2019]. We additionally adapt the block to use subject-specific LoRAs to explicitly inform\nshifts in distributions between subjects.\nSecond, LAtte projects the embeddings onto the hyperbolic space and applies a dual-branch hyperbolic\nencoder inspired by EEG baseline correction. A baseline branch with average pooling learns a\nsmoothed reference representation, while a task branch with max pooling models the task signals.\nTheir difference is assumed to highlight task-relevant deviations. The embeddings are then fed into a\nLorentz attention module to capture long-range temporal dependencies.\nLastly, a hyperbolic projection layer with boost-based LoRAs reduces dimensionality, and classifica-\ntion is performed using a Lorentzian prototype decoder based on the squared geodesic"
+        }
+      ]
+    },
+    {
+      "id": "agent_compare_heegnet_latte",
+      "kind": "limited_comparison",
+      "question": "Compare HEEGNet and LATTE domain alignment strategies.",
+      "answer": "Question:\nCompare HEEGNet and LATTE domain alignment strategies.\n\nPapers considered:\n- ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf\n- latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf\n\nPer-paper evidence:\n- HEEGNet employs a coarse-to-fine domain alignment strategy that extends moment alignment, addressing performance degradation under large distribution shifts, whereas LATTE is not mentioned or described in the document. [Evidence 3] \n- Moment alignment is identified as the primary driver of performance improvement in HEEGNet, and its absence results in a significant performance drop, indicating that HEEGNet's alignment strategy is more effective than standard moment alignment under large distribution shifts. [Evidence 1]\n\n- 4.3 LAtte Model Overview LAtte is a hyperbolic architecture for cross-subject EEG classification that aims to separate and model subject-invariant EEG patterns and subject-specific variability. [Evidence 7]\n\nShared findings:\n- None established from the evidence.\n\nKey differences:\n- Comparison limitation: direct evidence for the requested comparison dimension is unavailable for latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf.\n\nLimitations / insufficient evidence:\n- Comparison limitation: direct evidence for the requested comparison dimension is unavailable for latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf.\n\nSources:\n[Evidence 1] [Evidence 2] [Evidence 3] [Evidence 4] [Evidence 5] [Evidence 6] [Evidence 7] [Evidence 8]",
+      "route": "multi_hop",
+      "precomputed": true,
+      "evidence": [
+        {
+          "label": "Evidence 1",
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 8,
+          "chunk_id": "fddf0b28-682f-5320-a68b-731d8df50046",
+          "text": "ig. 2c, d. Inter-\nestingly, HEEGNet (DSMDBN+EA), the integration of DSMDBN with the input space alignment\nmethod EA, achieves superior performance. We conduct an ablation study to systematically investi-\ngate the effects of different alignment strategies within the HEEGNet architecture.\nAblation study. Tab. 4 summarizes the effectiveness of three different alignment methods, input\nalignment (EA), moment alignment, and distribution alignment, within the HEEGNet architecture.\nWe highlight three important observations. First, moment alignment in hyperbolic space is the pri-\nmary driver of performance improvement. The absence of moment alignment consistently results\nin a significant performance drop of at least 12.3% compared to the best-performing configuration.\nSecond, distribution"
+        },
+        {
+          "label": "Evidence 2",
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 6,
+          "chunk_id": "b9a35ae0-7cc2-596f-97dd-4931506fe848",
+          "text": "ter moment alignment, enabling the application of domain matching in the SFUDA scenarios.\n3.2\nHEEGNET\nFollowing Kobler et al. (2022), we constrain the hypothesis class H to functions h : X × D →Y\nthat can be decomposed into a composition of a shared feature extractor fθ : X →Ln\nK, a domain-\nspecific alignment module mϕ : Ln\nK × D →Ln\nK, and a shared classifier gψ : Ln\nK →Y with\nparameters Θ = {θ, ϕ, ψ}. We parametrize h = gψ ◦mϕ ◦fθ as a neural network and learn the\nentire model in an end-to-end fashion, which we denote as HEEGNet (details in App. D.2).\nThe HEEGNet is designed as a hybrid model, combining Euclidean encoders with hyperbolic neural\nnetworks. Most existing hyperbolic models adopt a hybrid approach, first generating hierarchical\nembeddings in Euclidean space and then mapping"
+        },
+        {
+          "label": "Evidence 3",
+          "document": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+          "page": 2,
+          "chunk_id": "1f787312-3667-597e-830e-bf1a422402d6",
+          "text": "ng these representations to capture hierar-\nchical relationships more effectively. The hybrid nature of HEEGNet enables Euclidean encoders\nto leverage well-established signal processing principles and extract meaningful neurophysiolog-\nical features from EEG signals, while the hyperbolic encoding helps to preserve the hierarchical\nstructure in hyperbolic space. To address distribution shifts across domains, HEEGNet employs a\nnovel coarse-to-fine domain alignment strategy. This strategy extends moment alignment, which is\nthe current state-of-the-art (SotA) approach in EEG cross-domain generalization (Roy et al., 2022;\nBakas et al., 2025) but whose performance often degrades under large distribution shifts (Li et al.,\n2025; Rodrigues et al., 2018). Specifically, we propose domain-specific"
+        },
+        {
+          "label": "Evidence 4",
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 22,
+          "chunk_id": "ede27162-8c59-5479-ac75-95b627097a4a",
+          "text": "Table 10: Component Analysis of LAtte. We compare the performance of the full LAtte model to\nversions without the main modules on MAMEM II. We report the accuracy and std over 5 runs.\nModel Variant\nAccuracy\n∆\nLAtte Full\n71.53±1.00\n-\nLAtte w/o Lorentz\n57.40±6.53\n-19.75%\nLAtte w/o LoRA\n62.87±0.51\n-12.11%\nLAtte w/o Proj\n69.34±1.37\n-3.06%\nLAtte w/o Cut/Fill\n69.55±0.71\n-2.77%\nTable 11: Additional Component Analysis of LAtte. We compare the performance of the full LAtte\nmodel to versions without the main modules on BCIC-IV 2a and BCIC-IV 2b.\nModel Variant\nBCIC-IV 2a\n∆\nBCIC-IV 2b\n∆\nLAtte Full\n78.85±2.55\n-\n88.87±0.17\n-\nLAtte w/o Baseline Block\n72.90±1.67\n-7.54%\n84.50±0.47\n-4.9%\nLAtte w/o Hyperbolic MaxPool\n77.01±1.34\n-2.33%\n87.39±0.48\n-1.66%\nLAtte w/o LB-LoRA\n77.21±2.13\n-2.1%\n86.29±0.30\n-2.9%"
+        },
+        {
+          "label": "Evidence 5",
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 23,
+          "chunk_id": "31b3083a-39e3-5389-81f9-e36dac4dd33b",
+          "text": "Table 12: Alternative LOSO approaches for the BCIC-2A dataset\nModel Variant\nAccuracy\nLAtte + Identity LoRA\n44.22±4.56\nLAtte + Embedding Distance\n57.32±1.51\nLAtte + SPD Covariance Metric\n56.69±2.22\nLAtte + Slot-0 generalization\n65.32±0.71\nembedding, or use the LoRA’s of the \"most similar\" other subject. We compare these three strategies\nbelow.\nBaseline (fresh adapter)\nAs the lower bound, the held-out subject’s adapter slot is used as-is.\nBecause our LoRA weights are initialised with R=0 and 0 boost velocity, the adapter acts as an\nidentity at the start of training and remains at its randomly initialised state throughout. This means\nthat the network sees the unseen subject without any subject-specific conditioning.\nSlot-0 generalisation\nDuring training, each sample’s subject index is"
+        },
+        {
+          "label": "Evidence 6",
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 9,
+          "chunk_id": "dd910b74-55b9-5217-8c73-62354b69ee49",
+          "text": "ough LAtte maintains a consistent advantage. For HGD,\nwe compare to the larger variant of TCFormer used specifically for this dataset; our results are within\nthe margin of error, which reiterates the findings from the subject-specific setting.\nRuntime Comparison\nJoint training significantly reduces total computational requirements. On\nBCICIV-2a, individual subject training for TCFormer [Altaheri et al., 2025] totals 207 minutes. In\ncontrast, LAtte trains across all subjects in 28 minutes (plus 2 minutes for fine-tuning), achieving a\n∼7× speedup. For a direct comparison, LOSO epoch times are similar (TCFormer: 10.5s; LAtte:\n9.7s), confirming that gains stem from joint training rather than per-epoch efficiency. Notably,\nLAtte maintains this performance despite using hyperbolic operations,"
+        },
+        {
+          "label": "Evidence 7",
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 4,
+          "chunk_id": "e1798fc4-3237-5123-8f39-328552fbe657",
+          "text": "r, we define the learnable parameters as directions {v(s)\ni\n}r\ni=1 and\nscalar magnitudes {µ(s)\ni }r\ni=1. The final adapted output y(s) is obtained by sequentially applying these\nboosts to the shared output:\ny(s) = ξ(s) ◦ξr −1(s) ◦· · · ◦ξ(s)\n1 (hshared)\n(2)\nwhere ξ(s)\ni\n(h) = Boost(h;\nv(s)\ni\n∥v(s)\ni\n∥, α · µ(s)\ni ) and α is a scaling hyperparameter. This formulation\nensures that all adaptations remain on the manifold without requiring artificial projection steps,\nproviding a geometrically consistent method for subject-specific tuning.\n4.3\nLAtte Model Overview\nLAtte is a hyperbolic architecture for cross-subject EEG classification that aims to separate and model\nsubject-invariant EEG patterns and subject-specific variability. The model consists of three main\nstages: a subject-aware EEG"
+        },
+        {
+          "label": "Evidence 8",
+          "document": "latte-hyperbolic-lorentz-attention-for-cross-subject-eeg-classification-W7135088472.pdf",
+          "page": 1,
+          "chunk_id": "2b96fb52-314a-59fd-bb4b-f1e9208b515c",
+          "text": "Latte: Hyperbolic Lorentz Attention for Joint-Subject\nEEG Classification\nAhmad Bdeir ∗\nData Science Group\nUniversität Hildesheim\nbdeira@uni-hildesheim.de\nJohannes Burchert *\nISMLL\nUniversität Hildesheim\nburchert@ismll.de\nTom Hanika\nISMLL\nUniversität Hildesheim\nhanika@ismll.de\nLars Schmidt-Thieme\nISMLL\nUniversität Hildesheim\nschmidt-thieme@ismll.de\nNiels Landwehr\nData Science Group\nUniversität Hildesheim\nlandwehr@uni-hildesheim.de\nAbstract\nElectroencephalogram (EEG) classification plays a key role in medical diagnosis\nand brain–computer interfaces, but remains challenging due to low signal-to-noise\nratios and high inter-subject variability. As a result, many existing approaches\nrely on subject-specific models, which fail to exploit shared structure in neural\nsignals and do not generalize"
+        }
+      ]
+    },
+    {
+      "id": "agent_negative_stop",
+      "kind": "insufficient_evidence",
+      "question": "What quantum annealing hardware and qubit count were used in HEEGNet experiments?",
+      "answer": "The retrieved evidence is insufficient to answer this question.",
+      "route": "single",
+      "precomputed": true,
+      "evidence": []
+    }
+  ]
+}
