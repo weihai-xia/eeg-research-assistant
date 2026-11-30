@@ -53,6 +53,10 @@ machine as the project. It requires the project's configured Qdrant service
 and embedding model. It does not open a public HTTP port or require cloud
 credentials. Logs go to stderr; stdout is reserved for MCP protocol traffic.
 
+The stdio entry point is `uv run python -m app.mcp_server`. Step 2 installs
+the official Python SDK and initializes the read-only dependencies. The
+four tool adapters and their validation are added in the next step.
+
 ## Acceptance criteria for the next implementation step
 
 1. An MCP client lists exactly the four tools above.
