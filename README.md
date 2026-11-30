@@ -158,6 +158,11 @@ multilingual retrieval model.
 
 ## Agent tool foundation
 
+The local, read-only MCP v1 boundary is specified in
+[`docs/MCP_V1_SCOPE.md`](docs/MCP_V1_SCOPE.md). It defines the four exposed
+research tools, input limits, excluded write operations, and acceptance
+criteria before implementing the stdio server.
+
 Milestone 6 begins with deterministic tools in [`app/agent_tools.py`](app/agent_tools.py):
 
 - `search_papers`: compact ranked citations for routing;
