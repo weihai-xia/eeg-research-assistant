@@ -56,7 +56,7 @@ credentials. Logs go to stderr; stdout is reserved for MCP protocol traffic.
 The stdio entry point is `uv run python -m app.mcp_server`. It initializes
 the read-only dependencies and registers exactly the four tools above.
 
-## Acceptance criteria for the next implementation step
+## Acceptance criteria
 
 1. An MCP client lists exactly the four tools above.
 2. Calling each tool returns the same research data as its `ResearchTools`
@@ -65,3 +65,6 @@ the read-only dependencies and registers exactly the four tools above.
 4. No tool can upload a PDF, delete a document, or modify the Qdrant index.
 5. The server starts locally over stdio and returns evidence with document
    names and page numbers.
+
+The live client acceptance run and reproduction command are recorded in
+[`MCP_ACCEPTANCE.md`](MCP_ACCEPTANCE.md).

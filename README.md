@@ -156,12 +156,66 @@ multilingual retrieval model.
    Deployment notes, environment variables, persistent-volume behavior, and the production
    checklist are documented in [`docs/API.md`](docs/API.md).
 
-## Agent tool foundation
+## Local MCP server
 
-The local, read-only MCP v1 boundary is specified in
-[`docs/MCP_V1_SCOPE.md`](docs/MCP_V1_SCOPE.md). It defines the four exposed
-research tools, input limits, excluded write operations, and acceptance
-criteria before implementing the stdio server.
+The read-only MCP server exposes `search_papers`, `get_paper_metadata`,
+`retrieve_evidence`, and `compare_papers` over stdio. An MCP client starts the
+server as a local child process; the server does not open an HTTP port. It
+needs the project's Python dependencies, the configured embedding model, and
+**a running local Qdrant service with indexed papers**. Ollama and the API
+container are not required for these four retrieval tools.
+
+From the project directory, prepare and check the local services:
+
+```bash
+uv sync --group dev
+docker compose up -d qdrant
+HF_HUB_OFFLINE=1 uv run python -m scripts.ingest_all --quiet  # if papers are not indexed yet
+HF_HUB_OFFLINE=1 uv run python -m scripts.verify_mcp
+```
+
+Omit `HF_HUB_OFFLINE=1` when the embedding model is not cached yet and must be
+downloaded. The verification starts the Server through the official Python MCP
+client, discovers the four tools, checks invalid inputs and backend parity,
+and retrieves HEEGNet test-time alignment evidence. You can start the Server
+directly with `uv run python -m app.mcp_server`; it waits on stdio for an MCP
+client, so an interactive terminal will not show an answer.
+
+For Codex, add the stdio server once. Replace the project path with your own
+absolute path if it differs:
+
+```bash
+codex mcp add eeg-research \
+  --env HF_HUB_OFFLINE=1 \
+  --env QDRANT_URL=http://127.0.0.1:6333 \
+  -- uv run --directory /home/weihai/rag_proj/eeg-research-assistant \
+     python -m app.mcp_server
+codex mcp list
+```
+
+Codex stores this client configuration in `~/.codex/config.toml` and shares it
+with its CLI and IDE extension. The `--directory` option makes the launch work
+even when the client starts from another directory. Set `QDRANT_URL` to the
+address reachable from the client process if it differs from the local default.
+
+Example MCP tool call after connection:
+
+```text
+retrieve_evidence({
+  "query": "Which alignment does HEEGNet apply at test time, and why?",
+  "document_name": "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf",
+  "limit": 5
+})
+```
+
+The response includes `document`, `page`, `chunk_id`, `score`, `hybrid_score`,
+and passage `text`; check the cited PDF page before using a claim. Other MCP
+clients can launch the same stdio command with the same environment variables.
+The tool contract and write restrictions are in
+[`docs/MCP_V1_SCOPE.md`](docs/MCP_V1_SCOPE.md); the live acceptance result is
+in [`docs/MCP_ACCEPTANCE.md`](docs/MCP_ACCEPTANCE.md).
+
+## Agent tool foundation
 
 Milestone 6 begins with deterministic tools in [`app/agent_tools.py`](app/agent_tools.py):
 
@@ -477,5 +531,5 @@ results: vector search always returns nearest chunks, even when no chunk is genu
 - Included: PDF extraction, metadata preservation, chunking, local embeddings, Qdrant storage,
   semantic retrieval, BM25 hybrid retrieval, reciprocal-rank fusion, lexical reranking, local
   Ollama generation, backend-derived citations, FastAPI, document management, batch indexing,
-  chunk/embedding comparisons, and systematic evaluation tooling.
-- Deferred: MCP integration and dedicated structured experiment-result tools.
+  chunk/embedding comparisons, systematic evaluation tooling, and a local read-only MCP server.
+- Deferred: dedicated structured experiment-result tools.

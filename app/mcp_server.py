@@ -6,6 +6,7 @@ from functools import lru_cache
 from typing import Any
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from app.agent_tools import ResearchTools
 from app.config import Settings
@@ -34,10 +35,10 @@ def get_research_tools() -> ResearchTools:
 
 def _query(value: str, label: str) -> str:
     if not isinstance(value, str):
-        raise TypeError(f"{label} must be text")
+        raise ToolError(f"{label} must be text")
     cleaned = value.strip()
     if not cleaned or len(cleaned) > 500:
-        raise ValueError(f"{label} must contain 1 to 500 characters")
+        raise ToolError(f"{label} must contain 1 to 500 characters")
     return cleaned
 
 
@@ -45,16 +46,16 @@ def _limit(value: int | None, default: int, maximum: int) -> int:
     if value is None:
         return min(max(default, 1), maximum)
     if type(value) is not int or not 1 <= value <= maximum:
-        raise ValueError(f"limit must be between 1 and {maximum}")
+        raise ToolError(f"limit must be between 1 and {maximum}")
     return value
 
 
 def _document_name(value: str) -> str:
     if not isinstance(value, str):
-        raise TypeError("document must be an indexed PDF filename")
+        raise ToolError("document must be an indexed PDF filename")
     cleaned = value.strip()
     if not cleaned or "/" in cleaned or "\\" in cleaned or cleaned in {".", ".."}:
-        raise ValueError("document must be an indexed PDF filename")
+        raise ToolError("document must be an indexed PDF filename")
     return cleaned
 
 
@@ -68,7 +69,7 @@ def _indexed_document(value: str, tools: ResearchTools) -> str:
     try:
         return names[requested.casefold()]
     except KeyError:
-        raise ValueError(f"document is not indexed: {requested}") from None
+        raise ToolError(f"document is not indexed: {requested}") from None
 
 
 @mcp.tool()
@@ -110,10 +111,10 @@ def compare_papers(
     """Retrieve a bounded evidence set for each specified indexed paper."""
     text = _query(question, "question")
     if not isinstance(paper_names, list) or not 2 <= len(paper_names) <= 3:
-        raise ValueError("paper_names must contain 2 or 3 filenames")
+        raise ToolError("paper_names must contain 2 or 3 filenames")
     names = [_document_name(name) for name in paper_names]
     if len({name.casefold() for name in names}) != len(names):
-        raise ValueError("paper_names must be distinct")
+        raise ToolError("paper_names must be distinct")
     count = _limit(limit_per_paper, 3, 3)
     tools = get_research_tools()
     return tools.compare_papers(text, names, limit_per_paper=count)
