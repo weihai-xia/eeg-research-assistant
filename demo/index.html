@@ -27,8 +27,8 @@
           <span class="brand-name">EEG <span>Research Assistant</span></span>
         </a>
         <nav class="header-nav" aria-label="Page navigation">
-          <a href="#examples">Explore examples</a>
           <a href="#workflow">How it works</a>
+          <a href="#examples">Explore examples</a>
         </nav>
         <span class="header-tag">RESEARCH DEMO</span>
       </div>
@@ -37,49 +37,104 @@
     <main id="top">
       <section class="hero-shell" aria-labelledby="hero-title">
         <div class="hero container">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span> EVIDENCE-FIRST PAPER EXPLORATION</div>
-          <h1 id="hero-title">From EEG papers<br />to <em>traceable answers.</em></h1>
-          <p class="hero-lead">
-            A research assistant that retrieves passages from EEG literature, answers with
-            explicit citations, and knows when the evidence is not enough.
-          </p>
-          <div class="hero-actions">
-            <a class="primary-link" href="#examples">Explore verified examples</a>
-            <span class="hero-aside">Five real evaluation cases · No sign-in</span>
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> EEG RESEARCH ASSISTANT</div>
+            <h1 id="hero-title">RAG <span class="hero-plus">+</span> <em>Agent</em></h1>
+            <p class="hero-subtitle">Research answers grounded in EEG papers.</p>
+            <p class="hero-lead">
+              Search EEG literature, compare papers, and inspect cited passages. The system
+              declines when the available evidence cannot support an answer.
+            </p>
+            <div class="hero-actions">
+              <a class="primary-link" href="#workflow">Explore the workflow</a>
+              <a class="secondary-link" href="#examples">View examples</a>
+            </div>
           </div>
-        </div>
-        <div class="hero-graphic" aria-hidden="true">
-          <div class="signal-halo halo-one"></div>
-          <div class="signal-halo halo-two"></div>
-          <div class="signal-halo halo-three"></div>
-          <svg class="hero-wave" viewBox="0 0 580 300" preserveAspectRatio="none" fill="none">
-            <path class="wave-muted" d="M0 170 C40 170 48 170 72 170 L92 136 L112 209 L137 90 L164 221 L185 164 C232 164 250 164 280 164 L302 117 L327 205 L351 72 L378 223 L403 163 C449 163 485 163 580 163" />
-            <path class="wave-primary" d="M0 170 C40 170 48 170 72 170 L92 136 L112 209 L137 90 L164 221 L185 164 C232 164 250 164 280 164 L302 117 L327 205 L351 72 L378 223 L403 163 C449 163 485 163 580 163" />
-          </svg>
-          <div class="graphic-label label-top"><span class="label-dot"></span> PAPER CORPUS</div>
-          <div class="graphic-label label-bottom">CHUNK → PAGE → SOURCE</div>
-          <div class="graphic-index">01 / EVIDENCE</div>
-        </div>
+          <div class="hero-stack" aria-label="Core technologies">
+            <div class="stack-heading">BUILT WITH</div>
+            <div class="stack-item"><span class="stack-mark">01</span><div><strong>LangGraph</strong><span>Query routing and bounded Agent workflow</span></div></div>
+            <div class="stack-item"><span class="stack-mark">02</span><div><strong>Qdrant + BM25</strong><span>Vector and keyword evidence retrieval</span></div></div>
+            <div class="stack-item"><span class="stack-mark">03</span><div><strong>Ollama</strong><span>Local answer generation from retrieved passages</span></div></div>
+            <div class="stack-item"><span class="stack-mark">04</span><div><strong>Evidence validation</strong><span>Page citations, source coverage, one repair attempt</span></div></div>
+          </div>
         </div>
       </section>
 
-      <section class="facts-band" aria-label="Demo facts">
-        <div class="container facts-grid">
-          <div class="fact"><strong>05</strong><span>Verified examples</span></div>
-          <div class="fact"><strong>03</strong><span>Indexed papers featured</span></div>
-          <div class="fact"><strong>01</strong><span>Evidence-limited comparison</span></div>
-          <div class="fact fact-note"><span class="note-spark">✳</span><span>Every displayed citation points to a PDF page and its original extracted passage.</span></div>
+      <section id="workflow" class="workflow-section" aria-labelledby="workflow-title">
+        <div class="container">
+          <div class="workflow-header">
+            <div>
+              <div class="section-kicker">RAG + AGENT WORKFLOW</div>
+              <h2 id="workflow-title">How a question<br /><span>becomes a cited answer.</span></h2>
+            </div>
+            <p>LangGraph selects a bounded retrieval path. Every generated claim must pass the project's citation checks before an answer is returned.</p>
+          </div>
+
+          <div class="flow-map" aria-label="Detailed RAG and Agent process">
+            <div class="flow-step flow-input">
+              <span class="flow-index">01 / INPUT</span>
+              <div><h3>Research question</h3><p>A concept question, a paper comparison, or a multi-paper summary enters the Query Router.</p></div>
+              <span class="flow-tech">QUERY ROUTER</span>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="flow-step flow-router">
+              <span class="flow-index">02 / PLAN</span>
+              <div><h3>Route and resolve papers</h3><p>LangGraph identifies mentioned papers and chooses a path. Ambiguous questions can trigger a small evidence probe.</p></div>
+              <span class="flow-tech">LANGGRAPH</span>
+            </div>
+            <div class="flow-connector flow-connector-split" aria-hidden="true"></div>
+            <div class="flow-branches" aria-label="Retrieval routes">
+              <article class="flow-branch">
+                <span class="branch-label">SINGLE PAPER</span>
+                <h4>Focused retrieval</h4>
+                <p>Find the target paper and rank its passages with vector search, BM25 and reranking.</p>
+              </article>
+              <article class="flow-branch">
+                <span class="branch-label">TWO-PAPER COMPARISON</span>
+                <h4>Per-paper evidence</h4>
+                <p>Reserve a fixed chunk quota for each paper so both sources reach the comparison.</p>
+              </article>
+              <article class="flow-branch">
+                <span class="branch-label">THREE-PAPER SUMMARY</span>
+                <h4>Grouped context</h4>
+                <p>Collect evidence for each paper and summarize them separately without forcing a direct comparison.</p>
+              </article>
+            </div>
+            <div class="flow-retrieval-note"><span>RETRIEVAL ENGINE</span> Local embeddings · Qdrant vector search · BM25 keyword search · reranking</div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="flow-step flow-gate">
+              <span class="flow-index">03 / CHECK</span>
+              <div><h3>Evidence sufficient?</h3><p>Check whether relevant passages and the requested paper coverage are available.</p></div>
+              <span class="flow-tech">NO → REFUSE</span>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="flow-step flow-generation">
+              <span class="flow-index">04 / GENERATE</span>
+              <div><h3>Draft from evidence</h3><p>Ollama receives cited passages. Multi-paper answers keep per-paper notes and source boundaries.</p></div>
+              <span class="flow-tech">OLLAMA</span>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="flow-step flow-validation">
+              <span class="flow-index">05 / VERIFY</span>
+              <div><h3>Validate claims and citations</h3><p>Check Evidence labels, cited content and paper coverage. A failed draft gets at most one repair attempt.</p></div>
+              <span class="flow-tech">PASS / REPAIR ONCE</span>
+            </div>
+            <div class="flow-outcomes" aria-label="Possible outcomes">
+              <div><span class="outcome-path">VALID CITATIONS</span><strong>Cited answer</strong><span>Return supported claims with document, page and passage.</span></div>
+              <div><span class="outcome-path">FAILED CHECK</span><strong>Repair once, then revalidate</strong><span>Return the answer if it passes; otherwise withhold it.</span></div>
+            </div>
+          </div>
+          <p class="workflow-footnote">The examples below replay recorded runs; this static page does not execute the workflow or call the model.</p>
         </div>
       </section>
 
       <section id="examples" class="explorer-section container" aria-labelledby="explorer-title">
         <div class="section-intro">
           <div>
-            <div class="section-kicker">INTERACTIVE CASE STUDIES</div>
+            <div class="section-kicker">FIVE VERIFIED EVALUATION CASES</div>
             <h2 id="explorer-title">Explore an answer.<br /><span>Inspect its evidence.</span></h2>
           </div>
-          <p>Select a recorded question to see the actual answer and the PDF passages behind its citations.</p>
+          <p>Select a recorded question to inspect its answer and cited PDF passages, including a limited comparison and a refusal.</p>
         </div>
 
         <div class="demo-notice" role="note">
@@ -101,24 +156,6 @@
         </div>
       </section>
 
-      <section id="workflow" class="workflow-section" aria-labelledby="workflow-title">
-        <div class="container">
-          <div class="workflow-header">
-            <div>
-              <div class="section-kicker section-kicker-light">UNDER THE HOOD</div>
-              <h2 id="workflow-title">A bounded path from<br /><em>question to source.</em></h2>
-            </div>
-            <p>The production workflow routes the question, collects paper evidence, generates an answer, and checks its citations before returning it.</p>
-          </div>
-          <ol class="workflow-steps" aria-label="RAG and Agent workflow">
-            <li><span class="step-icon" aria-hidden="true">?</span><span class="step-title">Route</span><span class="step-description">Identify a single-paper question, comparison, or insufficient evidence case.</span></li>
-            <li><span class="step-icon" aria-hidden="true">⌕</span><span class="step-title">Retrieve</span><span class="step-description">Search indexed PDFs; comparisons reserve evidence for each paper.</span></li>
-            <li><span class="step-icon" aria-hidden="true">✎</span><span class="step-title">Generate</span><span class="step-description">Compose an answer from the selected passages with Evidence labels.</span></li>
-            <li><span class="step-icon" aria-hidden="true">✓</span><span class="step-title">Validate</span><span class="step-description">Check citation support, attempt one repair, or withhold an unsupported answer.</span></li>
-          </ol>
-          <div class="workflow-footnote"><span class="tiny-pulse" aria-hidden="true"></span> This public page replays verified results; the workflow above ran before the page was built.</div>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">

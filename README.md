@@ -160,8 +160,9 @@ multilingual retrieval model.
 
 The frontend demo in [`demo/`](demo/) displays five precomputed, verified Agent
 evaluation results from [`data/demo/examples.json`](data/demo/examples.json). It
-includes question selection, the recorded answer, clickable Evidence citations,
-expandable PDF passages, and a compact RAG/Agent workflow diagram. It is a
+introduces the LangGraph, Qdrant/BM25, and Ollama stack, then shows the detailed
+RAG/Agent route before question selection, recorded answers, clickable Evidence
+citations, and expandable PDF passages. It is a
 static page: visitors cannot submit new questions, and the deployed page needs
 no API, Qdrant, or Ollama service.
 
