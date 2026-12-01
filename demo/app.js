@@ -8,6 +8,10 @@ const QUESTION_META = {
 
 const EXAMPLE_ORDER = Object.keys(QUESTION_META);
 
+const KEY_EXCERPTS = {
+  "558f5270-72de-5e73-8353-51b53012d55d": "As shown in Fig. 1, EEG Conformer consists of three steps in the end-to-end process: convolution module, self-attention module, and fully-connected classiﬁer.",
+};
+
 const PAPER_TITLES = {
   "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf": "HEEGNet: Hyperbolic Embeddings for EEG",
   "EEG_Conformer_Convolutional_Transformer_for_EEG_Decoding_and_Visualization.pdf": "EEG Conformer",
@@ -125,6 +129,15 @@ function renderEvidence(evidence) {
     const readableText = source.text.trim().split(/\r?\n[\t ]*\r?\n/).map((paragraph) =>
       paragraph.replace(/\u00ad/g, "").replace(/[^\S\r\n]*\r?\n[^\S\r\n]*/g, " "),
     ).join("\n\n");
+    const keyExcerpt = KEY_EXCERPTS[source.chunk_id];
+    if (keyExcerpt && readableText.includes(keyExcerpt)) {
+      const highlight = element("div", "key-excerpt");
+      highlight.append(
+        element("strong", "", "Key excerpt"),
+        element("blockquote", "passage-text", keyExcerpt),
+      );
+      body.append(highlight);
+    }
     body.append(element("p", "passage-text", readableText));
 
     const original = element("details", "source-details");
@@ -177,25 +190,37 @@ function selectExample(id) {
   questionBlock.append(element("h3", "panel-question", example.question));
   panel.append(questionBlock);
 
-  if (example.id === "agent_compare_heegnet_latte") {
+  const isComparisonAnalysis = example.id === "agent_compare_heegnet_latte";
+  if (isComparisonAnalysis) {
     const note = element("aside", "context-note");
-    note.append(element("strong", "", "Reading note · demo commentary"));
-    const interpretation = element("p");
+    note.append(element("strong", "", "Model error analysis"));
     const evidenceByLabel = new Map(example.evidence.map((source) => [source.label, source]));
+    const interpretation = element("p");
     interpretation.append(renderInlineCitations(
-      "Within HEEGNet, the ablation reports worse performance when moment alignment is removed [Evidence 1]. The retrieved LAtte passage describes how the model separates patterns shared across subjects from variability specific to each subject [Evidence 7]. Comparing their alignment strategies or performance would require additional evidence.",
+      "The model inferred that HEEGNet outperforms standard moment alignment under large distribution shifts. The cited ablation shows that removing moment alignment worsened performance within HEEGNet [Evidence 1]. That result shows the component contributed in the tested setup. The broader claim needs a direct comparison with standard moment alignment under those shifts.",
       evidenceByLabel,
     ));
-    note.append(interpretation);
+    const comparisonLimit = element("p");
+    comparisonLimit.append(renderInlineCitations(
+      "The retrieved LAtte passage describes how the model separates shared EEG patterns from variability specific to each subject [Evidence 7]. A direct comparison of alignment strategies would require evidence about how LAtte handles alignment.",
+      evidenceByLabel,
+    ));
+    note.append(interpretation, comparisonLimit);
     panel.append(note);
   }
 
-  const answerHead = element("div", "answer-heading-row");
-  answerHead.append(element("div", "", "RECORDED ANSWER"));
-  const status = example.kind === "insufficient_evidence" ? "EVIDENCE INSUFFICIENT" : example.kind === "limited_comparison" ? "LIMITED COMPARISON" : "CITATION CHECKS PASSED";
-  answerHead.append(element("span", `status-badge ${example.kind}`, status));
-  panel.append(answerHead);
-  panel.append(renderAnswerText(example.answer, example.evidence));
+  const answer = renderAnswerText(example.answer, example.evidence);
+  if (isComparisonAnalysis) {
+    const original = element("details", "original-answer");
+    original.append(element("summary", "", "View original model answer"), answer);
+    panel.append(original);
+  } else {
+    const answerHead = element("div", "answer-heading-row");
+    answerHead.append(element("div", "", "RECORDED ANSWER"));
+    const status = example.kind === "insufficient_evidence" ? "EVIDENCE INSUFFICIENT" : example.kind === "limited_comparison" ? "LIMITED COMPARISON" : "CITATION CHECKS PASSED";
+    answerHead.append(element("span", `status-badge ${example.kind}`, status));
+    panel.append(answerHead, answer);
+  }
 
   if (example.evidence.length) {
     panel.append(renderEvidence(example.evidence));
