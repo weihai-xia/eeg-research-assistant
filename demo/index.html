@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#101d2b" />
     <meta
       name="description"
-      content="Explore verified, citation-backed examples from an EEG paper research assistant."
+      content="Explore recorded answers and inspect their cited EEG research papers."
     />
     <title>EEG Research Assistant · Evidence Explorer</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -40,22 +40,35 @@
           <div class="hero-copy">
             <div class="eyebrow"><span class="eyebrow-line"></span> EEG RESEARCH ASSISTANT</div>
             <h1 id="hero-title">RAG <span class="hero-plus">+</span> <em>Agent</em></h1>
-            <p class="hero-subtitle">Research answers grounded in EEG papers.</p>
-            <p class="hero-lead">
-              Search EEG literature, compare papers, and inspect cited passages. The system
-              declines when the available evidence cannot support an answer.
+            <p class="hero-subtitle">
+              An assistant for EEG research papers that finds relevant passages, answers
+              with page-level citations, and declines questions when evidence is insufficient.
+            </p>
+            <p class="hero-runtime-note">
+              Paper PDFs are indexed locally; retrieval and model inference run locally.
+              This page replays saved results and does not connect to those local services.
             </p>
             <div class="hero-actions">
-              <a class="primary-link" href="#workflow">Explore the workflow</a>
-              <a class="secondary-link" href="#examples">View examples</a>
+              <a class="primary-link" href="#examples">Explore recorded examples</a>
+              <a class="secondary-link" href="#workflow">View architecture</a>
             </div>
           </div>
           <div class="hero-stack" aria-label="Core technologies">
             <div class="stack-heading">BUILT WITH</div>
             <div class="stack-item"><span class="stack-mark">01</span><div><strong>LangGraph</strong><span>Query routing and bounded Agent workflow</span></div></div>
             <div class="stack-item"><span class="stack-mark">02</span><div><strong>Qdrant + BM25</strong><span>Vector and keyword evidence retrieval</span></div></div>
-            <div class="stack-item"><span class="stack-mark">03</span><div><strong>Ollama</strong><span>Local answer generation from retrieved passages</span></div></div>
-            <div class="stack-item"><span class="stack-mark">04</span><div><strong>Evidence validation</strong><span>Page citations, source coverage, one repair attempt</span></div></div>
+            <div class="stack-item"><span class="stack-mark">03</span><div><strong>Ollama · Local LLM</strong><span>Answer generation from retrieved passages</span></div></div>
+            <div class="stack-item"><span class="stack-mark">04</span><div><strong>Read-only MCP Server</strong><span>Exposes research tools to local clients</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="project-overview" aria-labelledby="project-title">
+        <div class="container project-overview-inner">
+          <h2 id="project-title">Project at a glance</h2>
+          <div>
+            <p><strong>My contribution.</strong> I built the PDF indexing and hybrid search pipeline, the LangGraph workflow for routing questions and comparing papers, and the evaluation tools and demo.</p>
+            <p><strong>How the examples were checked.</strong> The five examples come from passing evaluation runs. For answers with citations, the export checks the citation numbers, keyword overlap with cited passages, and whether each passage appears on the stated PDF page. These automated checks cover references and text overlap. Judging whether a paper supports a specific scientific inference requires reading it in context.</p>
           </div>
         </div>
       </section>
@@ -67,19 +80,17 @@
               <div class="section-kicker">RAG + AGENT WORKFLOW</div>
               <h2 id="workflow-title">How a question<br /><span>becomes a cited answer.</span></h2>
             </div>
-            <p>LangGraph selects a bounded retrieval path. Every generated claim must pass the project's citation checks before an answer is returned.</p>
+            <p>LangGraph selects a bounded retrieval path. Generated answers pass citation and evidence-overlap checks before they are returned.</p>
           </div>
 
           <div class="flow-map" aria-label="Detailed RAG and Agent process">
-            <div class="flow-step flow-input">
-              <span class="flow-index">01 / INPUT</span>
-              <div><h3>Research question</h3><p>A concept question, a paper comparison, or a multi-paper summary enters the Query Router.</p></div>
-              <span class="flow-tech">QUERY ROUTER</span>
-            </div>
-            <div class="flow-connector" aria-hidden="true"></div>
             <div class="flow-step flow-router">
-              <span class="flow-index">02 / PLAN</span>
-              <div><h3>Route and resolve papers</h3><p>LangGraph identifies mentioned papers and chooses a path. Ambiguous questions can trigger a small evidence probe.</p></div>
+              <span class="flow-index">01 / ROUTE</span>
+              <div>
+                <h3>Question → Query Router</h3>
+                <p>Identify mentioned papers and choose a retrieval path for the research question.</p>
+                <div class="flow-probe"><span>OPTIONAL EVIDENCE PROBE</span> Ambiguous questions can sample evidence before the route is chosen.</div>
+              </div>
               <span class="flow-tech">LANGGRAPH</span>
             </div>
             <div class="flow-connector flow-connector-split" aria-hidden="true"></div>
@@ -100,7 +111,7 @@
                 <p>Collect evidence for each paper and summarize them separately without forcing a direct comparison.</p>
               </article>
             </div>
-            <div class="flow-retrieval-note"><span>RETRIEVAL ENGINE</span> Local embeddings · Qdrant vector search · BM25 keyword search · reranking</div>
+            <div class="flow-retrieval-note"><span>02 / RETRIEVAL ENGINE</span> Local embeddings · Qdrant vector search · BM25 keyword search · reranking</div>
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="flow-step flow-gate">
               <span class="flow-index">03 / CHECK</span>
@@ -116,11 +127,11 @@
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="flow-step flow-validation">
               <span class="flow-index">05 / VERIFY</span>
-              <div><h3>Validate claims and citations</h3><p>Check Evidence labels, cited content and paper coverage. A failed draft gets at most one repair attempt.</p></div>
+              <div><h3>Evidence validation</h3><p>Check Evidence labels, cited-text keyword overlap and paper coverage. A failed draft gets at most one repair attempt.</p></div>
               <span class="flow-tech">PASS / REPAIR ONCE</span>
             </div>
             <div class="flow-outcomes" aria-label="Possible outcomes">
-              <div><span class="outcome-path">VALID CITATIONS</span><strong>Cited answer</strong><span>Return supported claims with document, page and passage.</span></div>
+              <div><span class="outcome-path">VALID CITATIONS</span><strong>Cited answer</strong><span>Return the checked answer with document, page and passage.</span></div>
               <div><span class="outcome-path">FAILED CHECK</span><strong>Repair once, then revalidate</strong><span>Return the answer if it passes; otherwise withhold it.</span></div>
             </div>
           </div>
@@ -131,7 +142,7 @@
       <section id="examples" class="explorer-section container" aria-labelledby="explorer-title">
         <div class="section-intro">
           <div>
-            <div class="section-kicker">FIVE VERIFIED EVALUATION CASES</div>
+            <div class="section-kicker">FIVE RECORDED EVALUATION CASES</div>
             <h2 id="explorer-title">Explore an answer.<br /><span>Inspect its evidence.</span></h2>
           </div>
           <p>Select a recorded question to inspect its answer and cited PDF passages, including a limited comparison and a refusal.</p>
@@ -151,7 +162,7 @@
           </aside>
 
           <div id="answer-panel" class="answer-panel" aria-live="polite" aria-busy="true">
-            <div class="panel-loading">Loading the verified answer and citations…</div>
+            <div class="panel-loading">Loading the recorded answer and citations…</div>
           </div>
         </div>
       </section>

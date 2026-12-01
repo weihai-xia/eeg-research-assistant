@@ -166,16 +166,26 @@ function selectExample(id) {
   questionBlock.append(element("h3", "panel-question", example.question));
   panel.append(questionBlock);
 
+  if (example.id === "agent_compare_heegnet_latte") {
+    const note = element("aside", "context-note");
+    note.append(element("strong", "", "Reading note · demo commentary"));
+    const interpretation = element("p");
+    const evidenceByLabel = new Map(example.evidence.map((source) => [source.label, source]));
+    interpretation.append(renderInlineCitations(
+      "Within HEEGNet, the ablation reports worse performance when moment alignment is removed [Evidence 1]. The retrieved LAtte passage describes how the model separates patterns shared across subjects from variability specific to each subject [Evidence 7]. Comparing their alignment strategies or performance would require additional evidence.",
+      evidenceByLabel,
+    ));
+    note.append(interpretation);
+    panel.append(note);
+  }
+
   const answerHead = element("div", "answer-heading-row");
-  answerHead.append(element("div", "", "ANSWER"));
-  const status = example.kind === "insufficient_evidence" ? "EVIDENCE INSUFFICIENT" : example.kind === "limited_comparison" ? "LIMITED COMPARISON" : "CITATION VERIFIED";
+  answerHead.append(element("div", "", "RECORDED ANSWER"));
+  const status = example.kind === "insufficient_evidence" ? "EVIDENCE INSUFFICIENT" : example.kind === "limited_comparison" ? "LIMITED COMPARISON" : "CITATION CHECKS PASSED";
   answerHead.append(element("span", `status-badge ${example.kind}`, status));
   panel.append(answerHead);
   panel.append(renderAnswerText(example.answer, example.evidence));
 
-  if (example.kind === "limited_comparison") {
-    panel.append(element("p", "context-note", "This recorded answer identifies a limitation: the retrieved passages do not support a direct comparison on every requested alignment dimension."));
-  }
   if (example.evidence.length) {
     panel.append(renderEvidence(example.evidence));
   } else {
