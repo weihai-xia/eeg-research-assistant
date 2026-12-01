@@ -1,10 +1,12 @@
 const QUESTION_META = {
-  agent_single_heegnet: { eyebrow: "HEEGNET · CONCEPT", title: "What is HHSW?", tone: "concept" },
-  agent_single_conformer: { eyebrow: "EEG CONFORMER · ARCHITECTURE", title: "What makes up EEG Conformer?", tone: "concept" },
-  agent_single_latte_attention: { eyebrow: "LATTE · ATTENTION", title: "What does Lorentz attention do?", tone: "concept" },
-  agent_compare_heegnet_latte: { eyebrow: "HEEGNET × LATTE · COMPARISON", title: "How do their alignment strategies compare?", tone: "comparison" },
-  agent_negative_stop: { eyebrow: "HEEGNET · EVIDENCE LIMIT", title: "When should the system decline?", tone: "refusal" },
+  agent_single_conformer: { label: "Architecture breakdown", title: "What makes up EEG Conformer?" },
+  agent_single_heegnet: { label: "Concept explanation", title: "What is HHSW?" },
+  agent_single_latte_attention: { label: "Method explanation", title: "What does Lorentz attention do?" },
+  agent_compare_heegnet_latte: { label: "Cross-paper comparison", title: "How do their alignment strategies compare?" },
+  agent_negative_stop: { label: "Insufficient evidence", title: "When should the system decline?" },
 };
+
+const EXAMPLE_ORDER = Object.keys(QUESTION_META);
 
 const PAPER_TITLES = {
   "ICLR-2026-heegnet-hyperbolic-embeddings-for-eeg-Paper-Conference.pdf": "HEEGNet: Hyperbolic Embeddings for EEG",
@@ -107,7 +109,7 @@ function renderEvidence(evidence) {
   headingRow.append(element("h3", "evidence-title", "Source evidence"));
   headingRow.append(element("span", "evidence-count", `${evidence.length} cited passages`));
   section.append(headingRow);
-  section.append(element("p", "evidence-intro", "Open a citation to inspect the original extracted passage and its PDF page."));
+  section.append(element("p", "evidence-intro", "Passages are reflowed for reading and may start mid-sentence. Open the source details to inspect the original extraction."));
 
   for (const source of evidence) {
     const number = source.label.replace("Evidence ", "");
@@ -117,11 +119,20 @@ function renderEvidence(evidence) {
     const label = element("span", "evidence-label", `[${source.label}]`);
     const sourceInfo = element("span", "evidence-source-info");
     sourceInfo.append(element("strong", "", paperTitle(source.document)));
-    sourceInfo.append(element("small", "", `PDF page ${source.page} · ${source.document}`));
+    sourceInfo.append(element("span", "evidence-page", `PDF page ${source.page}`));
     summary.append(label, sourceInfo, element("span", "evidence-chevron", "+"));
     const body = element("div", "evidence-body");
-    body.append(element("p", "passage-text", source.text));
-    body.append(element("div", "chunk-meta", `Chunk ID: ${source.chunk_id}`));
+    const readableText = source.text.trim().split(/\r?\n[\t ]*\r?\n/).map((paragraph) =>
+      paragraph.replace(/\u00ad/g, "").replace(/[^\S\r\n]*\r?\n[^\S\r\n]*/g, " "),
+    ).join("\n\n");
+    body.append(element("p", "passage-text", readableText));
+
+    const original = element("details", "source-details");
+    original.append(element("summary", "", "Original extract and source details"));
+    original.append(element("p", "chunk-meta", `File: ${source.document}`));
+    original.append(element("p", "chunk-meta", `Chunk ID: ${source.chunk_id}`));
+    original.append(element("pre", "passage-text raw-passage", source.text));
+    body.append(original);
     detail.append(summary, body);
     section.append(detail);
   }
@@ -131,12 +142,12 @@ function renderEvidence(evidence) {
 function renderQuestionList() {
   questionList.replaceChildren();
   for (const example of examples) {
-    const meta = QUESTION_META[example.id] || { eyebrow: example.kind, title: example.question, tone: "concept" };
-    const button = element("button", `question-option ${meta.tone}`);
+    const meta = QUESTION_META[example.id] || { label: "Recorded case", title: example.question };
+    const button = element("button", "question-option");
     button.type = "button";
     button.dataset.exampleId = example.id;
     button.setAttribute("aria-pressed", String(example.id === activeId));
-    button.append(element("span", "option-eyebrow", meta.eyebrow));
+    button.append(element("span", "option-eyebrow", meta.label));
     button.append(element("span", "option-title", meta.title));
     button.append(element("span", "option-indicator", "+"));
     button.addEventListener("click", () => selectExample(example.id));
@@ -205,7 +216,10 @@ async function loadExamples() {
     if (data.schema_version !== 1 || !Array.isArray(data.examples) || !data.examples.length) {
       throw new Error("Invalid demo data");
     }
-    examples = data.examples;
+    const rank = new Map(EXAMPLE_ORDER.map((id, index) => [id, index]));
+    examples = [...data.examples].sort((a, b) =>
+      (rank.get(a.id) ?? rank.size) - (rank.get(b.id) ?? rank.size),
+    );
     selectExample(examples[0].id);
   } catch (error) {
     questionList.replaceChildren(element("p", "load-error", "Examples could not be loaded."));
